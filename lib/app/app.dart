@@ -35,7 +35,7 @@ class _LeafEatAppState extends State<LeafEatApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         localizationsDelegates: PhoneFieldLocalization.delegates,
-        supportedLocales: PhoneFieldLocalization.supportedLocales,
+        supportedLocales: const [Locale('pt'), Locale('en')],
         home: const WelcomePage(),
       ),
     );
