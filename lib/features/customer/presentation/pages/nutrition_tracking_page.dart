@@ -41,9 +41,13 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
     try {
       final day = await repository.nutritionFor(DateTime.now());
       final goals = await repository.nutritionGoals();
-      if (mounted) setState(() { _day = day; _goals = goals; _loading = false; _error = null; });
+      if (mounted) {
+        setState(() { _day = day; _goals = goals; _loading = false; _error = null; });
+      }
     } catch (error) {
-      if (mounted) setState(() { _loading = false; _error = error.toString(); });
+      if (mounted) {
+        setState(() { _loading = false; _error = error.toString(); });
+      }
     }
   }
 
@@ -88,9 +92,13 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
         'isExternal': true,
       });
       await _load();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${meal.name} adicionada ao resumo de hoje.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${meal.name} adicionada ao resumo de hoje.')));
+      }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     }
   }
 
@@ -99,7 +107,9 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
       await _repository()!.removeNutrition(meal.id);
       await _load();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     }
   }
 
