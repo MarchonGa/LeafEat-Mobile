@@ -37,6 +37,7 @@ void main() {
       'rawIngredientsWeightGrams': 0,
       'finalWeightGrams': 20,
       'referenceServingGrams': 20,
+      'sortOrder': 3,
       'createdAt': '2026-11-18T12:00:00Z',
       'total': {
         'energyKcal': 64,
@@ -53,5 +54,41 @@ void main() {
     expect(item.referenceServingGrams, 20);
     expect(item.per100Grams.energyKcal, 320);
     expect(item.ingredients, isEmpty);
+    expect(item.sortOrder, 3);
+  });
+
+  test('maps recipe organizer bars and recipes', () {
+    final bar = RecipeOrganizerEntry.fromJson({
+      'type': 'bar',
+      'id': 'bar-1',
+      'name': 'Grãos',
+      'sortOrder': 0,
+      'recipe': null,
+    });
+    final recipe = RecipeOrganizerEntry.fromJson({
+      'type': 'recipe',
+      'id': 'item-1',
+      'sortOrder': 1,
+      'recipe': {
+        'id': 'item-1',
+        'establishmentId': 'establishment-1',
+        'name': 'Arroz',
+        'description': '',
+        'calculationMode': 'Taco',
+        'rawIngredientsWeightGrams': 100,
+        'finalWeightGrams': 100,
+        'sortOrder': 1,
+        'createdAt': '2026-12-04T12:00:00Z',
+        'total': <String, dynamic>{},
+        'per100Grams': <String, dynamic>{},
+        'ingredients': <dynamic>[],
+      },
+    });
+
+    expect(bar.isBar, isTrue);
+    expect(bar.name, 'Grãos');
+    expect(recipe.isRecipe, isTrue);
+    expect(recipe.recipe?.name, 'Arroz');
+    expect(recipe.toReorderJson(), {'type': 'recipe', 'id': 'item-1'});
   });
 }

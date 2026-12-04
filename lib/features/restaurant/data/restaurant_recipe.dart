@@ -31,6 +31,7 @@ class RestaurantRecipe {
     required this.rawIngredientsWeightGrams,
     required this.finalWeightGrams,
     required this.referenceServingGrams,
+    required this.sortOrder,
     required this.createdAt,
     required this.total,
     required this.per100Grams,
@@ -45,6 +46,7 @@ class RestaurantRecipe {
   final double rawIngredientsWeightGrams;
   final double finalWeightGrams;
   final double? referenceServingGrams;
+  final int sortOrder;
   final DateTime createdAt;
   final Nutrients total;
   final Nutrients per100Grams;
@@ -67,6 +69,7 @@ class RestaurantRecipe {
           (json['finalWeightGrams'] as num?)?.toDouble() ?? 0,
       referenceServingGrams:
           (json['referenceServingGrams'] as num?)?.toDouble(),
+      sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       total: Nutrients.fromJson(
@@ -87,6 +90,57 @@ class RestaurantRecipe {
           : const [],
     );
   }
+}
+
+class RecipeOrganizerEntry {
+  const RecipeOrganizerEntry({
+    required this.type,
+    required this.id,
+    required this.sortOrder,
+    this.name,
+    this.recipe,
+  });
+
+  final String type;
+  final String id;
+  final int sortOrder;
+  final String? name;
+  final RestaurantRecipe? recipe;
+
+  bool get isBar => type == 'bar';
+  bool get isRecipe => type == 'recipe';
+
+  factory RecipeOrganizerEntry.fromRecipe(RestaurantRecipe recipe) =>
+      RecipeOrganizerEntry(
+        type: 'recipe',
+        id: recipe.id,
+        sortOrder: recipe.sortOrder,
+        recipe: recipe,
+      );
+
+  factory RecipeOrganizerEntry.fromBarJson(Map<String, dynamic> json) =>
+      RecipeOrganizerEntry(
+        type: 'bar',
+        id: json['id']?.toString() ?? '',
+        sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
+        name: json['name']?.toString() ?? '',
+      );
+
+  factory RecipeOrganizerEntry.fromJson(Map<String, dynamic> json) {
+    final type = json['type']?.toString() ?? '';
+    final rawRecipe = json['recipe'];
+    return RecipeOrganizerEntry(
+      type: type,
+      id: json['id']?.toString() ?? '',
+      sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString(),
+      recipe: type == 'recipe' && rawRecipe is Map<String, dynamic>
+          ? RestaurantRecipe.fromJson(rawRecipe)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toReorderJson() => {'type': type, 'id': id};
 }
 
 class RecipeIngredient {

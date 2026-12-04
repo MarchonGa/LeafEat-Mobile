@@ -20,6 +20,65 @@ class RecipeRepository {
         .toList(growable: false);
   }
 
+  Future<List<RecipeOrganizerEntry>> listOrganization(
+    String establishmentId,
+  ) async {
+    final data = await _apiClient.get(
+      '/api/establishments/$establishmentId/recipes/organization',
+      token: _token,
+    );
+    return (data as List)
+        .whereType<Map<String, dynamic>>()
+        .map(RecipeOrganizerEntry.fromJson)
+        .toList(growable: false);
+  }
+
+  Future<RecipeOrganizerEntry> createBar({
+    required String establishmentId,
+    required String name,
+  }) async {
+    final data = await _apiClient.post(
+      '/api/establishments/$establishmentId/recipes/bars',
+      token: _token,
+      body: {'name': name},
+    );
+    return RecipeOrganizerEntry.fromBarJson(data as Map<String, dynamic>);
+  }
+
+  Future<RecipeOrganizerEntry> renameBar({
+    required String establishmentId,
+    required String barId,
+    required String name,
+  }) async {
+    final data = await _apiClient.put(
+      '/api/establishments/$establishmentId/recipes/bars/$barId',
+      token: _token,
+      body: {'name': name},
+    );
+    return RecipeOrganizerEntry.fromBarJson(data as Map<String, dynamic>);
+  }
+
+  Future<void> deleteBar({
+    required String establishmentId,
+    required String barId,
+  }) =>
+      _apiClient.delete(
+        '/api/establishments/$establishmentId/recipes/bars/$barId',
+        token: _token,
+      );
+
+  Future<void> reorder({
+    required String establishmentId,
+    required List<RecipeOrganizerEntry> items,
+  }) =>
+      _apiClient.put(
+        '/api/establishments/$establishmentId/recipes/organization',
+        token: _token,
+        body: {
+          'items': items.map((item) => item.toReorderJson()).toList(),
+        },
+      );
+
   Future<RestaurantRecipe> create({
     required String establishmentId,
     required String name,
