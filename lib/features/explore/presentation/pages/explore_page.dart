@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
@@ -5,6 +7,7 @@ import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/customer/data/food_preferences.dart';
 import 'package:leafeat_mobile/features/establishments/data/dish_search_result.dart';
 import 'package:leafeat_mobile/features/establishments/data/establishments_repository.dart';
+import 'package:leafeat_mobile/features/establishments/domain/models/dish.dart';
 import 'package:leafeat_mobile/features/explore/presentation/pages/establishment_detail_page.dart';
 import 'package:leafeat_mobile/features/explore/presentation/widgets/badge_chip.dart';
 
@@ -286,6 +289,7 @@ class _ExplorePageState extends State<ExplorePage> {
         const SizedBox(height: 14),
         ...results.map(
           (result) => _ResultCard(
+            key: ValueKey(result.dish.id),
             result: result,
             target: _lastTarget!,
           ),
@@ -368,16 +372,92 @@ class _SearchEmptyState extends StatelessWidget {
   }
 }
 
-class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.result, required this.target});
+class _ResultCard extends StatefulWidget {
+  const _ResultCard({
+    required this.result,
+    required this.target,
+    super.key,
+  });
 
   final DishSearchResult result;
   final _NutritionTarget target;
 
   @override
+  State<_ResultCard> createState() => _ResultCardState();
+}
+
+class _ResultCardState extends State<_ResultCard> {
+  final _pageController = PageController();
+  Timer? _timer;
+  int _photoIndex = 0;
+
+  List<DishImage> get _photos {
+    final photos = widget.result.dish.images
+        .where((image) => image.url.isNotEmpty)
+        .toList(growable: false);
+    return [...photos]
+      ..sort((first, second) =>
+          first.sortOrder.compareTo(second.sortOrder));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ResultCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previousPhotos = oldWidget.result.dish.images
+        .map((image) => '${image.id}:${image.sortOrder}')
+        .join(',');
+    final currentPhotos = widget.result.dish.images
+        .map((image) => '${image.id}:${image.sortOrder}')
+        .join(',');
+    if (previousPhotos == currentPhotos) return;
+    _photoIndex = 0;
+    _startTimer();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pageController.hasClients) _pageController.jumpToPage(0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    if (_photos.length <= 1) return;
+    _timer = Timer.periodic(
+      const Duration(seconds: 4),
+      (_) => _showPhoto(_photoIndex + 1, restartTimer: false),
+    );
+  }
+
+  void _showPhoto(int index, {bool restartTimer = true}) {
+    final count = _photos.length;
+    if (count <= 1 || !_pageController.hasClients) return;
+    final target = (index % count + count) % count;
+    _pageController.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+    if (restartTimer) _startTimer();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
+    final target = widget.target;
     final establishment = result.establishment;
     final dish = result.dish;
+    final photos = _photos;
     final exactColor = Colors.green.shade600;
 
     return Container(
@@ -446,6 +526,19 @@ class _ResultCard extends StatelessWidget {
                     ),
                     const Icon(Icons.chevron_right),
                   ],
+                ),
+                const SizedBox(height: 14),
+                _DishPhotoCarousel(
+                  photos: photos,
+                  controller: _pageController,
+                  currentIndex: _photoIndex,
+                  onChanged: (index) {
+                    if (!mounted) return;
+                    setState(() => _photoIndex = index);
+                    _startTimer();
+                  },
+                  onPrevious: () => _showPhoto(_photoIndex - 1),
+                  onNext: () => _showPhoto(_photoIndex + 1),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -540,6 +633,142 @@ class _ResultCard extends StatelessWidget {
   static String _formatDistance(double distanceKm) => distanceKm < 1
       ? '${(distanceKm * 1000).round()} m'
       : '${distanceKm.toStringAsFixed(1)} km';
+}
+
+class _DishPhotoCarousel extends StatelessWidget {
+  const _DishPhotoCarousel({
+    required this.photos,
+    required this.controller,
+    required this.currentIndex,
+    required this.onChanged,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final List<DishImage> photos;
+  final PageController controller;
+  final int currentIndex;
+  final ValueChanged<int> onChanged;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    if (photos.isEmpty) {
+      return const SizedBox(
+        height: 170,
+        width: double.infinity,
+        child: ColoredBox(
+          color: Color(0xFFE7EEE5),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.image_outlined, size: 44),
+              SizedBox(height: 6),
+              Text('Prato sem foto'),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 190,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          PageView.builder(
+            controller: controller,
+            itemCount: photos.length,
+            onPageChanged: onChanged,
+            itemBuilder: (context, index) => Image.network(
+              photos[index].url,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const ColoredBox(
+                color: Color(0xFFE7EEE5),
+                child: Center(
+                  child: Icon(Icons.broken_image_outlined, size: 44),
+                ),
+              ),
+            ),
+          ),
+          if (photos.length > 1) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _CarouselArrow(
+                tooltip: 'Foto anterior',
+                icon: Icons.chevron_left,
+                onPressed: onPrevious,
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _CarouselArrow(
+                tooltip: 'Próxima foto',
+                icon: Icons.chevron_right,
+                onPressed: onNext,
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var index = 0; index < photos.length; index++)
+                      Container(
+                        width: index == currentIndex ? 18 : 7,
+                        height: 7,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: index == currentIndex
+                              ? Colors.white
+                              : Colors.white60,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CarouselArrow extends StatelessWidget {
+  const _CarouselArrow({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: IconButton.filled(
+          tooltip: tooltip,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.black54,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: onPressed,
+          icon: Icon(icon),
+        ),
+      );
 }
 
 class _NutrientChip extends StatelessWidget {
