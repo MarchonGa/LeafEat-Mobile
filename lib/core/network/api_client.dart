@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:leafeat_mobile/core/config/api_config.dart';
@@ -44,6 +45,40 @@ class ApiClient {
           headers: _headers(token: token),
         ));
     return _decode(response);
+  }
+
+  Future<dynamic> postFile(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    String? token,
+  }) async {
+    try {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl$path'),
+      );
+      request.headers.addAll({
+        'Accept': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      });
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: fileName,
+        ),
+      );
+      final streamed = await request.send().timeout(
+            const Duration(seconds: 45),
+          );
+      return _decode(await http.Response.fromStream(streamed));
+    } catch (error) {
+      if (error is ApiException) rethrow;
+      throw const ApiException(
+        'Não foi possível enviar a foto. Verifique sua conexão e tente novamente.',
+      );
+    }
   }
 
   Map<String, String> _headers({String? token}) => {

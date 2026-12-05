@@ -16,6 +16,7 @@ class Dish {
     this.hasNutritionInformation = true,
     this.serverAverageRating,
     this.reviewCount = 0,
+    this.images = const [],
     this.recipeComponents = const [],
     this.foodComponents = const [],
     this.reviews = const [],
@@ -38,6 +39,11 @@ class Dish {
         serverAverageRating:
             (json['averageRating'] as num?)?.toDouble(),
         reviewCount: (json['reviewCount'] as num? ?? 0).toInt(),
+        images: (json['images'] as List<dynamic>?)
+                ?.whereType<Map<String, dynamic>>()
+                .map(DishImage.fromJson)
+                .toList(growable: false) ??
+            const [],
         recipeComponents: (json['recipeComponents'] as List<dynamic>?)
                 ?.whereType<Map<String, dynamic>>()
                 .map(DishRecipeComponent.fromJson)
@@ -64,6 +70,7 @@ class Dish {
   final bool hasNutritionInformation;
   final double? serverAverageRating;
   final int reviewCount;
+  final List<DishImage> images;
   final List<DishRecipeComponent> recipeComponents;
   final List<DishFoodComponent> foodComponents;
   final List<Review> reviews;
@@ -84,6 +91,31 @@ class Dish {
   }
 
   int get totalReviews => reviewCount > 0 ? reviewCount : reviews.length;
+
+  DishImage? get coverImage {
+    if (images.isEmpty) return null;
+    final ordered = [...images]
+      ..sort((first, second) => first.sortOrder.compareTo(second.sortOrder));
+    return ordered.first;
+  }
+}
+
+class DishImage {
+  const DishImage({
+    required this.id,
+    required this.url,
+    required this.sortOrder,
+  });
+
+  factory DishImage.fromJson(Map<String, dynamic> json) => DishImage(
+        id: json['id']?.toString() ?? '',
+        url: json['url']?.toString() ?? '',
+        sortOrder: (json['sortOrder'] as num? ?? 0).toInt(),
+      );
+
+  final String id;
+  final String url;
+  final int sortOrder;
 }
 
 

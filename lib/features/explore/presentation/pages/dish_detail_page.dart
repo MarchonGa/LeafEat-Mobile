@@ -273,11 +273,37 @@ class _DishDetailPageState extends State<DishDetailPage> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Icon(
-            Icons.lunch_dining,
-            size: 80,
-            color: AppColors.primary,
-          ),
+          if (dish.images.isEmpty)
+            const Icon(
+              Icons.lunch_dining,
+              size: 80,
+              color: AppColors.primary,
+            )
+          else
+            SizedBox(
+              height: 230,
+              child: PageView(
+                children: [
+                  for (final image in dish.images)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.network(
+                        image.url,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const ColoredBox(
+                          color: Color(0xFFE7EEE5),
+                          child: Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              size: 48,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
           Text(
             dish.name,

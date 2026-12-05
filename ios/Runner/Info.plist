@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>O LeafEat usa a câmera para fotografar os pratos do restaurante.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O LeafEat acessa suas fotos para adicionar imagens aos pratos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

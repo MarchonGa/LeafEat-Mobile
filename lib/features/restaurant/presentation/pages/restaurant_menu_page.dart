@@ -277,7 +277,20 @@ class _DishCard extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: deleting ? null : onEdit,
-        leading: const CircleAvatar(child: Icon(Icons.lunch_dining)),
+        leading: dish.coverImage == null || dish.coverImage!.url.isEmpty
+            ? const CircleAvatar(child: Icon(Icons.lunch_dining))
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(
+                  dish.coverImage!.url,
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const CircleAvatar(
+                    child: Icon(Icons.broken_image_outlined),
+                  ),
+                ),
+              ),
         title: Text(dish.name),
         subtitle: Text(
           '${dish.calories} kcal • R\$ '

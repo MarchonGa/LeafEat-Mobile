@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -30,6 +34,10 @@ class _DishFormPageState extends State<DishFormPage> {
   late final TextEditingController _fiber;
   final List<DishRecipeSelection> _recipeComponents = [];
   final List<DishFoodSelection> _foodComponents = [];
+  final List<DishImage> _existingImages = [];
+  final List<_PendingDishImage> _pendingImages = [];
+  final Set<String> _removedImageIds = {};
+  Dish? _persistedDish;
   late bool _automaticFromRecipes;
   late bool _isVegan;
   late bool _isLactoseFree;
@@ -39,6 +47,8 @@ class _DishFormPageState extends State<DishFormPage> {
   void initState() {
     super.initState();
     final dish = widget.dish;
+    _persistedDish = dish;
+    _existingImages.addAll(dish?.images ?? const []);
     _name = TextEditingController(text: dish?.name);
     _description = TextEditingController(text: dish?.description);
     _price = TextEditingController(
@@ -352,6 +362,95 @@ class _DishFormPageState extends State<DishFormPage> {
     _syncRecipeNutrition();
   }
 
+  int get _imageCount =>
+      _existingImages.length + _pendingImages.length;
+
+  Future<void> _choosePhoto() async {
+    if (_imageCount >= 3 || _saving) return;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Escolher da galeria'),
+              onTap: () => Navigator.of(sheetContext).pop(
+                ImageSource.gallery,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Tirar uma foto'),
+              onTap: () => Navigator.of(sheetContext).pop(
+                ImageSource.camera,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 100,
+      );
+      if (picked == null) return;
+      final compressed = await _compressPhoto(await picked.readAsBytes());
+      if (!mounted) return;
+      setState(() {
+        _pendingImages.add(
+          _PendingDishImage(
+            bytes: compressed,
+            fileName:
+                'dish-${DateTime.now().microsecondsSinceEpoch}.jpg',
+          ),
+        );
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Não foi possível preparar a foto. Escolha outra imagem.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<Uint8List> _compressPhoto(Uint8List original) async {
+    const attempts = [
+      (width: 1800, quality: 85),
+      (width: 1400, quality: 70),
+      (width: 1000, quality: 55),
+    ];
+    Uint8List? result;
+    for (final attempt in attempts) {
+      result = await FlutterImageCompress.compressWithList(
+        original,
+        minWidth: attempt.width,
+        minHeight: attempt.width,
+        quality: attempt.quality,
+        format: CompressFormat.jpeg,
+        keepExif: false,
+      );
+      if (result.isNotEmpty && result.lengthInBytes <= 5 * 1024 * 1024) {
+        return result;
+      }
+    }
+    throw const FormatException('A foto não coube no limite de 5 MB.');
+  }
+
+  void _removeExistingPhoto(DishImage image) {
+    setState(() {
+      _existingImages.removeWhere((item) => item.id == image.id);
+      _removedImageIds.add(image.id);
+    });
+  }
+
   Map<String, dynamic> _requestBody() => {
         'name': _name.text.trim(),
         'description': _description.text.trim(),
@@ -409,7 +508,7 @@ class _DishFormPageState extends State<DishFormPage> {
         session.apiClient,
         session.token!,
       );
-      final existing = widget.dish;
+      final existing = _persistedDish;
       final dish = existing == null
           ? await repository.createDish(
               establishmentId,
@@ -420,7 +519,29 @@ class _DishFormPageState extends State<DishFormPage> {
               existing.id,
               _requestBody(),
             );
-      if (mounted) Navigator.of(context).pop(dish);
+      _persistedDish = dish;
+
+      for (final imageId in _removedImageIds.toList()) {
+        await repository.deleteDishImage(
+          establishmentId,
+          dish.id,
+          imageId,
+        );
+        _removedImageIds.remove(imageId);
+      }
+      for (final image in _pendingImages.toList()) {
+        final uploaded = await repository.uploadDishImage(
+          establishmentId,
+          dish.id,
+          image.bytes,
+          image.fileName,
+        );
+        _pendingImages.remove(image);
+        _existingImages.add(uploaded);
+      }
+
+      final refreshed = await repository.getDish(dish.id);
+      if (mounted) Navigator.of(context).pop(refreshed);
     } on ApiException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -477,54 +598,7 @@ class _DishFormPageState extends State<DishFormPage> {
               validator: _numeric,
               numeric: true,
             ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const SizedBox.square(
-                      dimension: 64,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Color(0xFFE7EEE5),
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(12),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.add_photo_alternate_outlined,
-                          size: 30,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Foto do prato',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Envio de imagens será disponibilizado '
-                            'em uma próxima etapa.',
-                          ),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton(
-                      onPressed: null,
-                      child: Text('Em breve'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _buildPhotosSection(context),
             const SizedBox(height: 8),
             Text(
               'Informações por porção',
@@ -732,6 +806,165 @@ class _DishFormPageState extends State<DishFormPage> {
           validator: validator,
         ),
       );
+
+  Widget _buildPhotosSection(BuildContext context) {
+    final canAdd = _imageCount < 3 && !_saving;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Fotos do prato ($_imageCount/3)',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: canAdd ? _choosePhoto : null,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: const Text('Adicionar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Adicione até 3 fotos. A primeira será a capa. Imagens '
+              'grandes são compactadas automaticamente.',
+            ),
+            if (_imageCount == 0) ...[
+              const SizedBox(height: 14),
+              const SizedBox(
+                height: 108,
+                width: double.infinity,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0xFFE7EEE5),
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.image_outlined, size: 34),
+                      SizedBox(height: 6),
+                      Text('Nenhuma foto adicionada'),
+                    ],
+                  ),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 132,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (var index = 0;
+                        index < _existingImages.length;
+                        index++)
+                      _photoTile(
+                        image: Image.network(
+                          _existingImages[index].url,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Center(
+                            child: Icon(Icons.broken_image_outlined),
+                          ),
+                        ),
+                        isCover: index == 0,
+                        onRemove: _saving
+                            ? null
+                            : () => _removeExistingPhoto(
+                                  _existingImages[index],
+                                ),
+                      ),
+                    for (var index = 0;
+                        index < _pendingImages.length;
+                        index++)
+                      _photoTile(
+                        image: Image.memory(
+                          _pendingImages[index].bytes,
+                          fit: BoxFit.cover,
+                        ),
+                        isCover: _existingImages.isEmpty && index == 0,
+                        onRemove: _saving
+                            ? null
+                            : () => setState(
+                                  () => _pendingImages.removeAt(index),
+                                ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _photoTile({
+    required Widget image,
+    required bool isCover,
+    required VoidCallback? onRemove,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: SizedBox(
+          width: 132,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: const Color(0xFFE7EEE5), child: image),
+                if (isCover)
+                  const Positioned(
+                    left: 8,
+                    bottom: 8,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.black87,
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'Capa',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  right: 4,
+                  top: 4,
+                  child: IconButton.filled(
+                    tooltip: 'Remover foto',
+                    onPressed: onRemove,
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _PendingDishImage {
+  const _PendingDishImage({
+    required this.bytes,
+    required this.fileName,
+  });
+
+  final Uint8List bytes;
+  final String fileName;
 }
 
 class _NutritionSummary extends StatelessWidget {

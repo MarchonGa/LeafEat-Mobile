@@ -317,8 +317,20 @@ class _DishCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
-        leading:
-            const CircleAvatar(child: Icon(Icons.lunch_dining)),
+        leading: dish.coverImage == null || dish.coverImage!.url.isEmpty
+            ? const CircleAvatar(child: Icon(Icons.lunch_dining))
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(
+                  dish.coverImage!.url,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const CircleAvatar(
+                    child: Icon(Icons.broken_image_outlined),
+                  ),
+                ),
+              ),
         title: Text(
           dish.name,
           style: const TextStyle(fontWeight: FontWeight.bold),

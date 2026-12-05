@@ -44,6 +44,46 @@ class RestaurantRepository {
         token: _token,
       );
 
+  Future<Dish> getDish(String dishId) async {
+    final json = await _api.get('/api/dishes/$dishId', token: _token);
+    return Dish.fromJson(json as Map<String, dynamic>);
+  }
+
+  Future<DishImage> uploadDishImage(
+    String establishmentId,
+    String dishId,
+    Uint8List bytes,
+    String fileName,
+  ) async {
+    final json = await _api.postFile(
+      '/api/establishments/$establishmentId/dishes/$dishId/images/',
+      bytes: bytes,
+      fileName: fileName,
+      token: _token,
+    );
+    return DishImage.fromJson(json as Map<String, dynamic>);
+  }
+
+  Future<void> deleteDishImage(
+    String establishmentId,
+    String dishId,
+    String imageId,
+  ) =>
+      _api.delete(
+        '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId',
+        token: _token,
+      );
+
+  Future<void> setDishCover(
+    String establishmentId,
+    String dishId,
+    String imageId,
+  ) =>
+      _api.put(
+        '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId/cover',
+        token: _token,
+      );
+
   Future<List<RestaurantVisit>> visits() async {
     final json = await _api.get(
       '/api/restaurant/visits',

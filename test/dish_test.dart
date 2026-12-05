@@ -18,11 +18,25 @@ void main() {
       'hasNutritionInformation': true,
       'averageRating': 4.5,
       'reviewCount': 2,
+      'images': [
+        {
+          'id': 'second',
+          'url': 'https://images.example/second.jpg',
+          'sortOrder': 1,
+        },
+        {
+          'id': 'cover',
+          'url': 'https://images.example/cover.jpg',
+          'sortOrder': 0,
+        },
+      ],
     });
 
     expect(dish.hasNutritionInformation, isTrue);
     expect(dish.averageRating, 4.5);
     expect(dish.totalReviews, 2);
+    expect(dish.images, hasLength(2));
+    expect(dish.coverImage?.id, 'cover');
   });
 
   test('calculates calories from macronutrients', () {
