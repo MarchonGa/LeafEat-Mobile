@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:leafeat_mobile/core/network/api_client.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/dish.dart';
 import 'package:leafeat_mobile/features/restaurant/data/restaurant_dashboard.dart';

@@ -290,7 +290,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
                       child: Image.network(
                         image.url,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const ColoredBox(
+                        errorBuilder: (_, _, _) => const ColoredBox(
                           color: Color(0xFFE7EEE5),
                           child: Center(
                             child: Icon(

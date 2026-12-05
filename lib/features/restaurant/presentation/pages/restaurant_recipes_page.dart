@@ -235,9 +235,6 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
     if (_savingOrder) {
       return;
     }
-    if (newIndex > oldIndex) {
-      newIndex--;
-    }
     final previous = List<RecipeOrganizerEntry>.of(_entries);
     setState(() {
       final item = _entries.removeAt(oldIndex);
@@ -663,7 +660,7 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                   buildDefaultDragHandles: false,
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                   itemCount: _entries.length,
-                  onReorder: _reorder,
+                  onReorderItem: _reorder,
                   itemBuilder: (context, index) =>
                       _entryTile(_entries[index], index: index),
                 ),

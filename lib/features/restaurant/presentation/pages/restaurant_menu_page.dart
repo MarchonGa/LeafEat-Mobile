@@ -286,7 +286,7 @@ class _DishCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const CircleAvatar(
+                  errorBuilder: (_, _, _) => const CircleAvatar(
                     child: Icon(Icons.broken_image_outlined),
                   ),
                 ),

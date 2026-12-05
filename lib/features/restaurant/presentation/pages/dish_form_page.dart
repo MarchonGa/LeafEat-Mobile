@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -869,7 +867,7 @@ class _DishFormPageState extends State<DishFormPage> {
                         image: Image.network(
                           _existingImages[index].url,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
+                          errorBuilder: (_, _, _) => const Center(
                             child: Icon(Icons.broken_image_outlined),
                           ),
                         ),
