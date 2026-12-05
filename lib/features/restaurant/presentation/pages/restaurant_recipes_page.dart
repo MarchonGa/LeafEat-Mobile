@@ -402,13 +402,47 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                     : 'Ingredientes: ${_format(recipe.rawIngredientsWeightGrams)} g • Peso pronto: ${_format(recipe.finalWeightGrams)} g',
               ),
               const SizedBox(height: 10),
-              Text(
-                'Por 100 g: ${_format(recipe.per100Grams.energyKcal)} kcal\n'
-                '${_format(recipe.per100Grams.proteinGrams)} g proteínas • '
-                '${_format(recipe.per100Grams.carbohydrateGrams)} g carboidratos\n'
-                '${_format(recipe.per100Grams.fatGrams)} g lipídios • '
-                '${_format(recipe.per100Grams.fiberGrams)} g fibras',
-                style: Theme.of(context).textTheme.titleSmall,
+              Card(
+                color: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Valores por 100 g',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      _NutrientRow(
+                        label: 'Calorias',
+                        value:
+                            '${_format(recipe.per100Grams.energyKcal)} kcal',
+                      ),
+                      _NutrientRow(
+                        label: 'Proteínas',
+                        value:
+                            '${_format(recipe.per100Grams.proteinGrams)} g',
+                      ),
+                      _NutrientRow(
+                        label: 'Carboidratos',
+                        value:
+                            '${_format(recipe.per100Grams.carbohydrateGrams)} g',
+                      ),
+                      _NutrientRow(
+                        label: 'Lipídios',
+                        value: '${_format(recipe.per100Grams.fatGrams)} g',
+                      ),
+                      _NutrientRow(
+                        label: 'Fibras',
+                        value: '${_format(recipe.per100Grams.fiberGrams)} g',
+                        showDivider: false,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               if (!recipe.isLabel) ...[
                 const Divider(height: 28),
@@ -679,6 +713,39 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
               icon: const Icon(Icons.add),
               label: const Text('Novo item'),
             ),
+    );
+  }
+}
+
+class _NutrientRow extends StatelessWidget {
+  const _NutrientRow({
+    required this.label,
+    required this.value,
+    this.showDivider = true,
+  });
+
+  final String label;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+        if (showDivider) const Divider(height: 1),
+      ],
     );
   }
 }

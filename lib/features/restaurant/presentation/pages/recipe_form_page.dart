@@ -638,34 +638,67 @@ class _NutritionSummary extends StatelessWidget {
                   Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 14,
-              runSpacing: 8,
-              children: [
-                Text(
-                  '${_format(nutrients.energyKcal)} kcal',
-                ),
-                Text(
-                  '${_format(nutrients.proteinGrams)} g proteínas',
-                ),
-                Text(
-                  '${_format(nutrients.carbohydrateGrams)} g '
-                  'carboidratos',
-                ),
-                Text(
-                  '${_format(nutrients.fatGrams)} g lipídios',
-                ),
-                Text(
-                  '${_format(nutrients.fiberGrams)} g fibras',
-                ),
-                Text(
-                  '${_format(nutrients.sodiumMilligrams)} mg sódio',
-                ),
-              ],
+            _NutrientRow(
+              label: 'Calorias',
+              value: '${_format(nutrients.energyKcal)} kcal',
+            ),
+            _NutrientRow(
+              label: 'Proteínas',
+              value: '${_format(nutrients.proteinGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Carboidratos',
+              value: '${_format(nutrients.carbohydrateGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Lipídios',
+              value: '${_format(nutrients.fatGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Fibras',
+              value: '${_format(nutrients.fiberGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Sódio',
+              value: '${_format(nutrients.sodiumMilligrams)} mg',
+              showDivider: false,
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NutrientRow extends StatelessWidget {
+  const _NutrientRow({
+    required this.label,
+    required this.value,
+    this.showDivider = true,
+  });
+
+  final String label;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+        if (showDivider) const Divider(height: 1),
+      ],
     );
   }
 }

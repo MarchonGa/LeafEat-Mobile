@@ -745,22 +745,71 @@ class _NutritionSummary extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Wrap(
-          spacing: 14,
-          runSpacing: 8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${_format(nutrients.energyKcal)} kcal'),
             Text(
-              '${_format(nutrients.proteinGrams)} g proteínas',
+              'Total nutricional do prato',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text(
-              '${_format(nutrients.carbohydrateGrams)} g carboidratos',
+            const SizedBox(height: 8),
+            _NutrientRow(
+              label: 'Calorias',
+              value: '${_format(nutrients.energyKcal)} kcal',
             ),
-            Text('${_format(nutrients.fatGrams)} g lipídios'),
-            Text('${_format(nutrients.fiberGrams)} g fibras'),
+            _NutrientRow(
+              label: 'Proteínas',
+              value: '${_format(nutrients.proteinGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Carboidratos',
+              value: '${_format(nutrients.carbohydrateGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Lipídios',
+              value: '${_format(nutrients.fatGrams)} g',
+            ),
+            _NutrientRow(
+              label: 'Fibras',
+              value: '${_format(nutrients.fiberGrams)} g',
+              showDivider: false,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NutrientRow extends StatelessWidget {
+  const _NutrientRow({
+    required this.label,
+    required this.value,
+    this.showDivider = true,
+  });
+
+  final String label;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+        if (showDivider) const Divider(height: 1),
+      ],
     );
   }
 }
