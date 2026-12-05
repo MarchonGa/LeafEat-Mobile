@@ -4,6 +4,7 @@ import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/input/date_input_formatter.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
+import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
 import 'package:phone_form_field/phone_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -41,6 +42,9 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _lactoseIntolerant = false;
   bool _vegan = false;
   bool _defineNutritionGoals = false;
+  String _restaurantDietaryProfile =
+      RestaurantClassification.dietaryProfiles.first;
+  final Set<String> _restaurantCuisineTypes = {};
   final Set<String> _allergies = {};
   bool _submitting = false;
 
@@ -107,7 +111,11 @@ class _RegisterPageState extends State<RegisterPage> {
               'zipCode': _zipCode.text,
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
-              'category': _category.text.trim(),
+              'category': RestaurantClassification.encode(
+                dietaryProfile: _restaurantDietaryProfile,
+                cuisineTypes: _restaurantCuisineTypes,
+                additionalCategory: _category.text,
+              ),
               'description': _description.text.trim(),
             })
           : await session.authRepository.registerCustomer({
@@ -559,11 +567,62 @@ class _RegisterPageState extends State<RegisterPage> {
               ? 'Use a sigla com 2 letras.'
               : null,
         ),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Perfil do cardápio',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _restaurantDietaryProfile,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            helperText: 'Informação autodeclarada pelo estabelecimento.',
+          ),
+          items: RestaurantClassification.dietaryProfiles
+              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+              .toList(growable: false),
+          onChanged: (value) => setState(() {
+            if (value != null) _restaurantDietaryProfile = value;
+          }),
+        ),
+        const SizedBox(height: 16),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Tipos de cozinha',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: RestaurantClassification.cuisineTypes
+                .map(
+                  (item) => FilterChip(
+                    label: Text(item),
+                    selected: _restaurantCuisineTypes.contains(item),
+                    onSelected: (selected) => setState(() {
+                      selected
+                          ? _restaurantCuisineTypes.add(item)
+                          : _restaurantCuisineTypes.remove(item);
+                    }),
+                  ),
+                )
+                .toList(growable: false),
+          ),
+        ),
+        const SizedBox(height: 12),
         _field(
-          'Categoria',
+          'Outra especialidade (opcional)',
           controller: _category,
-          hint: 'Ex.: saudável, regional',
-          validator: _required,
+          hint: 'Ex.: comida nordestina',
+          validator: (_) => null,
         ),
         _field(
           'Descrição do estabelecimento',

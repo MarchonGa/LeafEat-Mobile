@@ -14,9 +14,38 @@ void main() {
     expect(find.text('Proteínas'), findsOneWidget);
     expect(find.text('Carboidratos'), findsOneWidget);
     expect(find.text('Lipídios'), findsOneWidget);
-    expect(find.text('Somente pratos veganos'), findsOneWidget);
-    expect(find.text('Somente pratos sem lactose'), findsOneWidget);
+    expect(find.text('Filtros'), findsOneWidget);
     expect(find.text('Buscar melhores pratos'), findsOneWidget);
+
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vegano'), findsOneWidget);
+    expect(find.text('Sem lactose'), findsOneWidget);
+  });
+
+  testWidgets('switches to restaurant search and opens general filters',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ExplorePage()));
+
+    await tester.tap(find.text('Restaurantes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Encontre um restaurante'), findsOneWidget);
+    expect(find.text('Nome do restaurante'), findsOneWidget);
+    expect(find.text('Buscar restaurantes'), findsOneWidget);
+
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Perfil do cardápio'), findsOneWidget);
+    expect(find.text('100% vegano'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Pizzaria'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Pizzaria'), findsOneWidget);
   });
 
   testWidgets('allows optional nutrition and shows automatic calories',

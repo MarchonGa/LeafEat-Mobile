@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
+import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
 import 'package:leafeat_mobile/features/profile/data/account_profile.dart';
 import 'package:leafeat_mobile/features/profile/data/profile_repository.dart';
 import 'package:leafeat_mobile/features/profile/presentation/pages/change_password_page.dart';
@@ -29,6 +30,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  String _restaurantDietaryProfile =
+      RestaurantClassification.dietaryProfiles.first;
+  final Set<String> _restaurantCuisineTypes = {};
 
   bool get _isRestaurant =>
       AppSessionScope.read(context).mode == UserMode.restaurant;
@@ -82,7 +86,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _zipCode.text = profile.zipCode ?? '';
     _addressNumber.text = profile.addressNumber ?? '';
     _neighborhood.text = profile.neighborhood ?? '';
-    _category.text = profile.category ?? '';
+    final profiles = RestaurantClassification.selectedFrom(
+      profile.category,
+      RestaurantClassification.dietaryProfiles,
+    );
+    _restaurantDietaryProfile = profiles.isEmpty
+        ? RestaurantClassification.dietaryProfiles.first
+        : profiles.first;
+    _restaurantCuisineTypes
+      ..clear()
+      ..addAll(RestaurantClassification.selectedFrom(
+        profile.category,
+        RestaurantClassification.cuisineTypes,
+      ));
+    _category.text =
+        RestaurantClassification.additionalFrom(profile.category);
     _description.text = profile.description ?? '';
   }
 
@@ -101,7 +119,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
               'zipCode': _zipCode.text.trim(),
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
-              'category': _category.text.trim(),
+              'category': RestaurantClassification.encode(
+                dietaryProfile: _restaurantDietaryProfile,
+                cuisineTypes: _restaurantCuisineTypes,
+                additionalCategory: _category.text,
+              ),
               'description': _description.text.trim(),
             })
           : await repository.updateCustomer({
@@ -273,10 +295,67 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       'Bairro',
                       validator: _required,
                     ),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Perfil do cardápio',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: _restaurantDietaryProfile,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        helperText:
+                            'Informação autodeclarada pelo estabelecimento.',
+                      ),
+                      items: RestaurantClassification.dietaryProfiles
+                          .map((item) => DropdownMenuItem(
+                                value: item,
+                                child: Text(item),
+                              ))
+                          .toList(growable: false),
+                      onChanged: (value) => setState(() {
+                        if (value != null) {
+                          _restaurantDietaryProfile = value;
+                        }
+                      }),
+                    ),
+                    const SizedBox(height: 16),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Tipos de cozinha',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: RestaurantClassification.cuisineTypes
+                            .map(
+                              (item) => FilterChip(
+                                label: Text(item),
+                                selected:
+                                    _restaurantCuisineTypes.contains(item),
+                                onSelected: (selected) => setState(() {
+                                  selected
+                                      ? _restaurantCuisineTypes.add(item)
+                                      : _restaurantCuisineTypes.remove(item);
+                                }),
+                              ),
+                            )
+                            .toList(growable: false),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     _field(
                       _category,
-                      'Categoria',
-                      validator: _required,
+                      'Outra especialidade (opcional)',
                     ),
                     _field(
                       _description,
