@@ -75,14 +75,17 @@ class _ExplorePageState extends State<ExplorePage> {
       fatGrams: _numberOf(_fatController),
     );
     if (!target.hasAnyValue) {
-      setState(() => _error =
-          'Informe ao menos uma meta: calorias, proteínas, carboidratos ou lipídios.');
+      setState(
+        () => _error = 'Informe ao menos uma meta: calorias, proteínas, carboidratos ou lipídios.',
+      );
       return;
     }
 
     final session = AppSessionScope.maybeRead(context);
     if (session == null) {
-      setState(() => _error = 'Não foi possível acessar a configuração da API.');
+      setState(
+        () => _error = 'Não foi possível acessar a configuração da API.',
+      );
       return;
     }
 
@@ -95,18 +98,19 @@ class _ExplorePageState extends State<ExplorePage> {
     try {
       final results = await EstablishmentsRepository(session.apiClient)
           .searchDishes(
-        calories: target.calories,
-        proteinGrams: target.proteinGrams,
-        carbohydrateGrams: target.carbohydrateGrams,
-        fatGrams: target.fatGrams,
-        vegan: _vegan,
-        lactoseFree: _lactoseFree,
-      );
+            calories: target.calories,
+            proteinGrams: target.proteinGrams,
+            carbohydrateGrams: target.carbohydrateGrams,
+            fatGrams: target.fatGrams,
+            vegan: _vegan,
+            lactoseFree: _lactoseFree,
+          );
       if (mounted) setState(() => _results = results);
     } catch (_) {
       if (mounted) {
-        setState(() => _error =
-            'Não foi possível buscar os pratos. Confirme se a API está em execução.');
+        setState(
+          () => _error = 'Não foi possível buscar os pratos. Confirme se a API está em execução.',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -373,11 +377,7 @@ class _SearchEmptyState extends StatelessWidget {
 }
 
 class _ResultCard extends StatefulWidget {
-  const _ResultCard({
-    required this.result,
-    required this.target,
-    super.key,
-  });
+  const _ResultCard({required this.result, required this.target, super.key});
 
   final DishSearchResult result;
   final _NutritionTarget target;
@@ -396,8 +396,7 @@ class _ResultCardState extends State<_ResultCard> {
         .where((image) => image.url.isNotEmpty)
         .toList(growable: false);
     return [...photos]
-      ..sort((first, second) =>
-          first.sortOrder.compareTo(second.sortOrder));
+      ..sort((first, second) => first.sortOrder.compareTo(second.sortOrder));
   }
 
   @override
@@ -603,7 +602,7 @@ class _ResultCardState extends State<_ResultCard> {
                         result.isExactMatch
                             ? 'Este prato bate exatamente a sua meta'
                             : '${(result.matchScore * 100).toStringAsFixed(0)}% '
-                                'de diferença média',
+                                  'de diferença média',
                         style: TextStyle(
                           color: result.isExactMatch ? exactColor : null,
                           fontWeight: result.isExactMatch
@@ -625,10 +624,9 @@ class _ResultCardState extends State<_ResultCard> {
   static bool _same(double first, double second) =>
       (first - second).abs() <= 0.01;
 
-  static String _formatNumber(double value) =>
-      value == value.roundToDouble()
-          ? value.toStringAsFixed(0)
-          : value.toStringAsFixed(1);
+  static String _formatNumber(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
 
   static String _formatDistance(double distanceKm) => distanceKm < 1
       ? '${(distanceKm * 1000).round()} m'
@@ -684,7 +682,7 @@ class _DishPhotoCarousel extends StatelessWidget {
             itemBuilder: (context, index) => Image.network(
               photos[index].url,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(
+              errorBuilder: (_, _, _) => const ColoredBox(
                 color: Color(0xFFE7EEE5),
                 child: Center(
                   child: Icon(Icons.broken_image_outlined, size: 44),
@@ -727,10 +725,7 @@ class _DishPhotoCarousel extends StatelessWidget {
                               : Colors.white60,
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 3,
-                            ),
+                            BoxShadow(color: Colors.black26, blurRadius: 3),
                           ],
                         ),
                       ),
@@ -758,17 +753,17 @@ class _CarouselArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: IconButton.filled(
-          tooltip: tooltip,
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.black54,
-            foregroundColor: Colors.white,
-          ),
-          onPressed: onPressed,
-          icon: Icon(icon),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: IconButton.filled(
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.black54,
+        foregroundColor: Colors.white,
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+    ),
+  );
 }
 
 class _NutrientChip extends StatelessWidget {
