@@ -365,44 +365,50 @@ class _DishDetailPageState extends State<DishDetailPage> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Valores informados por porção do prato.',
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                _NutritionTile(
-                  label: 'Valor energético',
-                  value: '${dish.calories} kcal',
-                ),
-                const Divider(height: 1),
-                _NutritionTile(
-                  label: 'Proteínas',
-                  value:
-                      '${dish.proteinGrams.toStringAsFixed(1)} g',
-                ),
-                const Divider(height: 1),
-                _NutritionTile(
-                  label: 'Carboidratos',
-                  value:
-                      '${dish.carbohydrateGrams.toStringAsFixed(1)} g',
-                ),
-                const Divider(height: 1),
-                _NutritionTile(
-                  label: 'Gorduras',
-                  value:
-                      '${dish.fatGrams.toStringAsFixed(1)} g',
-                ),
-                const Divider(height: 1),
-                _NutritionTile(
-                  label: 'Fibras',
-                  value:
-                      '${dish.fiberGrams.toStringAsFixed(1)} g',
-                ),
-              ],
+          if (dish.hasNutritionInformation) ...[
+            const Text('Valores informados por porção do prato.'),
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: [
+                  _NutritionTile(
+                    label: 'Valor energético',
+                    value: '${dish.calories} kcal',
+                  ),
+                  const Divider(height: 1),
+                  _NutritionTile(
+                    label: 'Proteínas',
+                    value: '${dish.proteinGrams.toStringAsFixed(1)} g',
+                  ),
+                  const Divider(height: 1),
+                  _NutritionTile(
+                    label: 'Carboidratos',
+                    value:
+                        '${dish.carbohydrateGrams.toStringAsFixed(1)} g',
+                  ),
+                  const Divider(height: 1),
+                  _NutritionTile(
+                    label: 'Gorduras',
+                    value: '${dish.fatGrams.toStringAsFixed(1)} g',
+                  ),
+                  const Divider(height: 1),
+                  _NutritionTile(
+                    label: 'Fibras',
+                    value: '${dish.fiberGrams.toStringAsFixed(1)} g',
+                  ),
+                ],
+              ),
             ),
-          ),
+          ] else
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.info_outline),
+                title: Text('Informações ainda não disponíveis'),
+                subtitle: Text(
+                  'O restaurante ainda não metrificou este prato.',
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,

@@ -341,7 +341,9 @@ class _DishCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${dish.calories} kcal • R\$ ${dish.price.toStringAsFixed(2).replaceAll('.', ',')}',
+                dish.hasNutritionInformation
+                    ? '${dish.calories} kcal • R\$ ${dish.price.toStringAsFixed(2).replaceAll('.', ',')}'
+                    : 'Não metrificado • R\$ ${dish.price.toStringAsFixed(2).replaceAll('.', ',')}',
               ),
               const SizedBox(height: 5),
               Row(

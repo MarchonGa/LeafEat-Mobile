@@ -19,11 +19,16 @@ void main() {
     expect(find.text('Buscar melhores pratos'), findsOneWidget);
   });
 
-  testWidgets('shows dish creation fields and automatic calories', (tester) async {
+  testWidgets('allows optional nutrition and shows automatic calories',
+      (tester) async {
     await tester.pumpWidget(const MaterialApp(home: DishFormPage()));
     expect(find.text('Novo prato'), findsOneWidget);
     expect(find.text('Nome do prato'), findsOneWidget);
     expect(find.text('Informações por porção'), findsOneWidget);
+    expect(find.text('Prato ainda não metrificado'), findsOneWidget);
+
+    await tester.tap(find.text('Adicionar informações nutricionais'));
+    await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
       find.text('Calorias calculadas automaticamente'),

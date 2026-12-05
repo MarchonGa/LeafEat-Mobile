@@ -36,6 +36,7 @@ class _DishFormPageState extends State<DishFormPage> {
   final List<_PendingDishImage> _pendingImages = [];
   final Set<String> _removedImageIds = {};
   Dish? _persistedDish;
+  late bool _hasNutritionInformation;
   late bool _automaticFromRecipes;
   late bool _isVegan;
   late bool _isLactoseFree;
@@ -47,6 +48,8 @@ class _DishFormPageState extends State<DishFormPage> {
     final dish = widget.dish;
     _persistedDish = dish;
     _existingImages.addAll(dish?.images ?? const []);
+    _hasNutritionInformation =
+        dish?.hasNutritionInformation ?? false;
     _name = TextEditingController(text: dish?.name);
     _description = TextEditingController(text: dish?.description);
     _price = TextEditingController(
@@ -453,19 +456,24 @@ class _DishFormPageState extends State<DishFormPage> {
         'name': _name.text.trim(),
         'description': _description.text.trim(),
         'price': _number(_price),
-        'proteinGrams': _number(_protein),
-        'carbohydrateGrams': _number(_carbohydrate),
-        'fatGrams': _number(_fat),
-        'fiberGrams': _number(_fiber),
+        'proteinGrams':
+            _hasNutritionInformation ? _number(_protein) : 0,
+        'carbohydrateGrams':
+            _hasNutritionInformation ? _number(_carbohydrate) : 0,
+        'fatGrams': _hasNutritionInformation ? _number(_fat) : 0,
+        'fiberGrams':
+            _hasNutritionInformation ? _number(_fiber) : 0,
         'isVegan': _isVegan,
         'isLactoseFree': _isLactoseFree,
-        'hasNutritionInformation': true,
-        'recipeComponents': _automaticFromRecipes
+        'hasNutritionInformation': _hasNutritionInformation,
+        'recipeComponents':
+            _hasNutritionInformation && _automaticFromRecipes
             ? _recipeComponents
                 .map((item) => item.toRequestJson())
                 .toList()
             : <Map<String, dynamic>>[],
-        'foodComponents': _automaticFromRecipes
+        'foodComponents':
+            _hasNutritionInformation && _automaticFromRecipes
             ? _foodComponents
                 .map((item) => item.toRequestJson())
                 .toList()
@@ -474,7 +482,8 @@ class _DishFormPageState extends State<DishFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_automaticFromRecipes &&
+    if (_hasNutritionInformation &&
+        _automaticFromRecipes &&
         _recipeComponents.isEmpty &&
         _foodComponents.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -602,6 +611,32 @@ class _DishFormPageState extends State<DishFormPage> {
               'Informações por porção',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Adicionar informações nutricionais'),
+              subtitle: const Text(
+                'Opcional. Pratos sem esses dados ficam fora da busca '
+                'por metas nutricionais.',
+              ),
+              value: _hasNutritionInformation,
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(
+                        () => _hasNutritionInformation = value,
+                      ),
+            ),
+            if (!_hasNutritionInformation)
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('Prato ainda não metrificado'),
+                  subtitle: Text(
+                    'Você poderá adicionar os macros depois, editando '
+                    'este prato.',
+                  ),
+                ),
+              ),
+            if (_hasNutritionInformation) ...[
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
@@ -749,6 +784,7 @@ class _DishFormPageState extends State<DishFormPage> {
                 validator: _numeric,
                 numeric: true,
               ),
+            ],
             ],
             SwitchListTile(
               title: const Text('Prato vegano'),

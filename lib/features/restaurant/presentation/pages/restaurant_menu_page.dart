@@ -293,7 +293,7 @@ class _DishCard extends StatelessWidget {
               ),
         title: Text(dish.name),
         subtitle: Text(
-          '${dish.calories} kcal • R\$ '
+          '${dish.hasNutritionInformation ? '${dish.calories} kcal' : 'Não metrificado'} • R\$ '
           '${dish.price.toStringAsFixed(2).replaceAll('.', ',')}',
         ),
         trailing: deleting
