@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
+import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:leafeat_mobile/features/auth/presentation/pages/register_page.dart';
@@ -155,15 +156,47 @@ class _RestaurantProfile extends StatelessWidget {
         const SizedBox(height: 20),
         const Text('Pratos equilibrados preparados com ingredientes frescos e informações nutricionais por porção.'),
         const SizedBox(height: 22),
-        Text('Conquistas e selos', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          FeatureFlags.nutritionalBadges
+              ? 'Características e selos'
+              : 'Características do cardápio',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 10),
-        const Wrap(spacing: 8, runSpacing: 8, children: [
-          Chip(avatar: Icon(Icons.workspace_premium, color: Color(0xFFC28B00)), label: Text('Ouro — 100% de cobertura')),
-          Chip(avatar: Icon(Icons.eco, color: AppColors.primary), label: Text('Opções veganas')),
-          Chip(avatar: Icon(Icons.no_food, color: AppColors.primary), label: Text('Opções sem lactose')),
-        ]),
-        const SizedBox(height: 10),
-        const Card(child: ListTile(leading: Icon(Icons.info_outline), title: Text('Cobertura não é verificação'), subtitle: Text('As informações foram fornecidas pelo estabelecimento. A verificação depende de visita técnica.'))),
+        const Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (FeatureFlags.nutritionalBadges)
+              Chip(
+                avatar: Icon(
+                  Icons.workspace_premium,
+                  color: Color(0xFFC28B00),
+                ),
+                label: Text('Ouro — 100% de cobertura'),
+              ),
+            Chip(
+              avatar: Icon(Icons.eco, color: AppColors.primary),
+              label: Text('Opções veganas'),
+            ),
+            Chip(
+              avatar: Icon(Icons.no_food, color: AppColors.primary),
+              label: Text('Opções sem lactose'),
+            ),
+          ],
+        ),
+        if (FeatureFlags.nutritionalBadges) ...[
+          const SizedBox(height: 10),
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.info_outline),
+              title: Text('Cobertura não é verificação'),
+              subtitle: Text(
+                'As informações foram fornecidas pelo estabelecimento. A verificação depende de visita técnica.',
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 28),
         const _ModeSwitcher(),
       ],

@@ -186,7 +186,6 @@ O visitante pode:
 - visualizar cardápios;
 - abrir detalhes dos pratos;
 - consultar valores nutricionais;
-- visualizar selos;
 - visualizar notas e avaliações públicas dos pratos;
 - consultar respostas públicas dos restaurantes.
 
@@ -268,16 +267,12 @@ A API impede que uma conta autenticada utilize permissões de outro perfil apena
 - atualização dos dados pela API;
 - estados de carregamento, vazio e erro.
 
-### Selos nutricionais
+### Selos nutricionais — temporariamente suspensos
 
-A cobertura nutricional do cardápio determina o selo:
-
-- menos de 10%: sem selo;
-- de 10% até 49,99%: Bronze;
-- de 50% até 99,99%: Prata;
-- 100%: Ouro.
-
-O selo representa cobertura de informações e não auditoria ou certificação dos dados fornecidos.
+A exibição e o uso de selos no aplicativo estão desativados até que exista um
+processo de análise e uma pessoa responsável por certificar os pratos. A regra
+anterior permanece preservada no código para uma possível retomada, mas não é
+apresentada nem utilizada na experiência atual do aplicativo.
 
 ### Favoritos
 
@@ -370,7 +365,6 @@ Preferências alimentares públicas só são exibidas com autorização do clien
 - total de pratos;
 - quantidade de pratos com informação nutricional;
 - percentual de cobertura;
-- selo atual;
 - quantidade de avaliações;
 - média do ambiente;
 - atalhos para as áreas administrativas.
@@ -456,7 +450,7 @@ A suíte cobre, entre outros pontos:
 - navegação;
 - autenticação e formulários;
 - modelos e serialização;
-- selos;
+- regra de selos preservada, mas com exibição temporariamente desativada;
 - pratos e calorias;
 - preferências;
 - metas nutricionais;

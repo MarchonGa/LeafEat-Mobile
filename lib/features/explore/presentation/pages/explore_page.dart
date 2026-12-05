@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
+import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/customer/data/food_preferences.dart';
 import 'package:leafeat_mobile/features/establishments/data/dish_search_result.dart';
@@ -455,7 +456,8 @@ class _ResultCard extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
-                    BadgeChip(badge: establishment.badge),
+                    if (FeatureFlags.nutritionalBadges)
+                      BadgeChip(badge: establishment.badge),
                   ],
                 ),
                 const SizedBox(height: 10),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
+import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/customer/data/customer_repository.dart';
 import 'package:leafeat_mobile/features/establishments/data/establishments_repository.dart';
@@ -239,7 +240,8 @@ class _EstablishmentDetailPageState
                         ),
                       ],
                     ),
-                    if (establishment.badge.isVisible) ...[
+                    if (FeatureFlags.nutritionalBadges &&
+                        establishment.badge.isVisible) ...[
                       const SizedBox(height: 8),
                       BadgeChip(badge: establishment.badge),
                     ],

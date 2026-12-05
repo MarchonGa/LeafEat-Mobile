@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
+import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/restaurant/data/restaurant_dashboard.dart';
 import 'package:leafeat_mobile/features/restaurant/data/restaurant_repository.dart';
@@ -231,14 +232,20 @@ class _CoverageCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  level == null
-                      ? Icons.info_outline
-                      : Icons.workspace_premium,
-                  color: _badgeColor(level),
+                  FeatureFlags.nutritionalBadges && level != null
+                      ? Icons.workspace_premium
+                      : Icons.monitor_heart_outlined,
+                  color: FeatureFlags.nutritionalBadges
+                      ? _badgeColor(level)
+                      : Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  level == null ? 'Sem selo' : 'Selo $level',
+                  FeatureFlags.nutritionalBadges
+                      ? level == null
+                          ? 'Sem selo'
+                          : 'Selo $level'
+                      : 'Informações nutricionais cadastradas',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -255,10 +262,12 @@ class _CoverageCard extends StatelessWidget {
               '${dashboard.totalDishes} pratos possuem informações '
               'nutricionais.',
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'O selo indica cobertura, não verificação por visita técnica.',
-            ),
+            if (FeatureFlags.nutritionalBadges) ...[
+              const SizedBox(height: 6),
+              const Text(
+                'O selo indica cobertura, não verificação por visita técnica.',
+              ),
+            ],
           ],
         ),
       ),
