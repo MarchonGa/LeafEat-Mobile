@@ -8,7 +8,9 @@ import 'package:leafeat_mobile/features/restaurant/data/restaurant_recipe.dart';
 import 'package:leafeat_mobile/features/restaurant/presentation/pages/nutritional_catalog_page.dart';
 
 class RecipeFormPage extends StatefulWidget {
-  const RecipeFormPage({super.key});
+  const RecipeFormPage({this.recipe, super.key});
+
+  final RestaurantRecipe? recipe;
 
   @override
   State<RecipeFormPage> createState() => _RecipeFormPageState();
@@ -36,6 +38,41 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   @override
   void initState() {
     super.initState();
+    final recipe = widget.recipe;
+    if (recipe != null) {
+      _name.text = recipe.name;
+      _description.text = recipe.description;
+      _mode = recipe.calculationMode;
+      _finalWeight.text = _editableNumber(recipe.finalWeightGrams);
+      if (recipe.isLabel) {
+        _referenceServing.text = _editableNumber(
+          recipe.referenceServingGrams ?? recipe.finalWeightGrams,
+        );
+        _energy.text = _editableNumber(recipe.total.energyKcal);
+        _protein.text = _editableNumber(recipe.total.proteinGrams);
+        _carbohydrate.text = _editableNumber(recipe.total.carbohydrateGrams);
+        _fat.text = _editableNumber(recipe.total.fatGrams);
+        _fiber.text = _editableNumber(recipe.total.fiberGrams);
+        _sodium.text = _editableNumber(recipe.total.sodiumMilligrams);
+      } else {
+        _ingredients.addAll(recipe.ingredients.map(
+          (ingredient) => NutritionalFoodSelection(
+            food: NutritionalFood(
+              id: ingredient.nutritionalFoodId,
+              sourceCode: '',
+              source: '',
+              sourceVersion: '',
+              description: ingredient.description,
+              baseName: ingredient.description,
+              category: ingredient.category,
+              preparation: ingredient.preparation,
+              per100Grams: ingredient.per100Grams,
+            ),
+            quantityGrams: ingredient.quantityGrams,
+          ),
+        ));
+      }
+    }
     for (final controller in [
       _finalWeight,
       _referenceServing,
@@ -49,6 +86,9 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       controller.addListener(_refresh);
     }
   }
+
+  String _editableNumber(double? value) =>
+      value?.toString().replaceAll('.', ',') ?? '';
 
   void _refresh() {
     if (mounted) setState(() {});
@@ -168,7 +208,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   Future<void> _editQuantity(int index) async {
     final ingredient = _ingredients[index];
     final controller = TextEditingController(
-      text: _format(ingredient.quantityGrams),
+      text: _editableNumber(ingredient.quantityGrams),
     );
     final quantity = await showDialog<double>(
       context: context,
@@ -228,25 +268,39 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
     setState(() => _saving = true);
     try {
-      final item = await RecipeRepository(session.apiClient, token).create(
-        establishmentId: establishmentId,
-        name: _name.text.trim(),
-        description: _description.text.trim(),
-        calculationMode: _mode,
-        finalWeightGrams: _isLabel ? 0 : _number(_finalWeight)!,
-        ingredients: _isLabel ? [] : _ingredients,
-        manualNutrition: _isLabel
-            ? {
-                'referenceServingGrams': _number(_referenceServing),
-                'energyKcal': _number(_energy),
-                'proteinGrams': _number(_protein),
-                'carbohydrateGrams': _number(_carbohydrate),
-                'fatGrams': _number(_fat),
-                'fiberGrams': _number(_fiber),
-                'sodiumMilligrams': _number(_sodium),
-              }
-            : null,
-      );
+      final repository = RecipeRepository(session.apiClient, token);
+      final recipe = widget.recipe;
+      final manualNutrition = _isLabel
+          ? <String, dynamic>{
+              'referenceServingGrams': _number(_referenceServing),
+              'energyKcal': _number(_energy),
+              'proteinGrams': _number(_protein),
+              'carbohydrateGrams': _number(_carbohydrate),
+              'fatGrams': _number(_fat),
+              'fiberGrams': _number(_fiber),
+              'sodiumMilligrams': _number(_sodium),
+            }
+          : null;
+      final item = recipe == null
+          ? await repository.create(
+              establishmentId: establishmentId,
+              name: _name.text.trim(),
+              description: _description.text.trim(),
+              calculationMode: _mode,
+              finalWeightGrams: _isLabel ? 0 : _number(_finalWeight)!,
+              ingredients: _isLabel ? [] : _ingredients,
+              manualNutrition: manualNutrition,
+            )
+          : await repository.update(
+              establishmentId: establishmentId,
+              recipeId: recipe.id,
+              name: _name.text.trim(),
+              description: _description.text.trim(),
+              calculationMode: _mode,
+              finalWeightGrams: _isLabel ? 0 : _number(_finalWeight)!,
+              ingredients: _isLabel ? [] : _ingredients,
+              manualNutrition: manualNutrition,
+            );
       if (mounted) Navigator.of(context).pop(item);
     } catch (error) {
       if (mounted) {
@@ -283,7 +337,9 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
     final labelPer100 = _labelPer100;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Novo item personalizado'),
+        title: Text(widget.recipe == null
+            ? 'Novo item personalizado'
+            : 'Editar item personalizado'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
       ),
@@ -310,6 +366,12 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
                 border: OutlineInputBorder(),
               ),
             ),
+            if (widget.recipe != null) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Ao salvar, os pratos que utilizam este item terão os valores nutricionais atualizados.',
+              ),
+            ],
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _mode,
