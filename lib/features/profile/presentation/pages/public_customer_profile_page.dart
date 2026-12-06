@@ -70,20 +70,11 @@ class _PublicCustomerProfilePageState extends State<PublicCustomerProfilePage> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 28),
-            Text(
-              'Preferências alimentares públicas',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 10),
-            if (profile.dietaryPreferences.isEmpty)
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.visibility_off_outlined),
-                  title: Text('Nenhuma preferência foi tornada pública.'),
-                ),
-              )
-            else
+            if (profile.dietaryPreferences.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              Text('Preferências alimentares públicas',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -95,17 +86,7 @@ class _PublicCustomerProfilePageState extends State<PublicCustomerProfilePage> {
                     ),
                 ],
               ),
-            const SizedBox(height: 20),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.privacy_tip_outlined),
-                title: Text('Privacidade preservada'),
-                subtitle: Text(
-                  'E-mail e demais dados pessoais não são '
-                  'exibidos neste perfil.',
-                ),
-              ),
-            ),
+            ],
           ],
         );
       },
