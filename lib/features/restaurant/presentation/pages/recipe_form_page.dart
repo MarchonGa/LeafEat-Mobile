@@ -29,6 +29,8 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   final _fiber = TextEditingController();
   final _sodium = TextEditingController();
   final List<NutritionalFoodSelection> _ingredients = [];
+  final List<DishRecipeSelection> _composition = [];
+  bool _loadingItems = false;
 
   String _mode = 'Taco';
   bool _saving = false;
@@ -55,6 +57,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
         _fiber.text = _editableNumber(recipe.total.fiberGrams);
         _sodium.text = _editableNumber(recipe.total.sodiumMilligrams);
       } else {
+        _composition.addAll(recipe.compositionComponents);
         _ingredients.addAll(recipe.ingredients.map(
           (ingredient) => NutritionalFoodSelection(
             food: NutritionalFood(
@@ -117,10 +120,15 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       double.tryParse(controller.text.replaceAll(',', '.'));
 
   double get _rawWeight =>
-      _ingredients.fold(0, (total, item) => total + item.quantityGrams);
+      _ingredients.fold<double>(0, (total, item) => total + item.quantityGrams) +
+      _composition.fold<double>(0, (total, item) => total + item.quantityGrams);
 
-  bool get _hasIncompleteNutrition => _ingredients.any((item) {
-    final nutrients = item.food.per100Grams;
+  Iterable<Nutrients> get _componentNutrients => [
+    ..._ingredients.map((item) => item.food.per100Grams),
+    ..._composition.map((item) => item.per100Grams),
+  ];
+
+  bool get _hasIncompleteNutrition => _componentNutrients.any((nutrients) {
     return nutrients.energyKcal == null ||
         nutrients.proteinGrams == null ||
         nutrients.carbohydrateGrams == null ||
@@ -161,15 +169,15 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   }
 
   double? _sumTaco(double? Function(Nutrients) selector) {
-    final known = _ingredients
-        .where((item) => selector(item.food.per100Grams) != null)
-        .toList();
-    if (known.isEmpty) return null;
-    return known.fold<double>(
-      0,
-      (total, item) =>
-          total + selector(item.food.per100Grams)! * item.quantityGrams / 100,
-    );
+    final values = <double>[
+      for (final item in _ingredients)
+        if (selector(item.food.per100Grams) != null)
+          selector(item.food.per100Grams)! * item.quantityGrams / 100,
+      for (final item in _composition)
+        if (selector(item.per100Grams) != null)
+          selector(item.per100Grams)! * item.quantityGrams / 100,
+    ];
+    return values.isEmpty ? null : values.fold<double>(0, (a, b) => a + b);
   }
 
   Nutrients _scale(Nutrients values, double factor) => Nutrients(
@@ -203,6 +211,92 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
         );
       }
     });
+  }
+
+  Future<void> _addCustomItem() async {
+    final session = AppSessionScope.read(context);
+    final token = session.token;
+    final establishmentId = session.user?.establishmentId;
+    if (token == null || establishmentId == null || _loadingItems) return;
+    setState(() => _loadingItems = true);
+    try {
+      final items = await RecipeRepository(session.apiClient, token).list(establishmentId);
+      if (!mounted) return;
+      final available = items.where((item) => item.id != widget.recipe?.id).toList();
+      final selected = await showDialog<RestaurantRecipe>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: const Text('Escolher item personalizado'),
+          children: [
+            if (available.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('Nenhum outro item disponível.'),
+              ),
+            for (final item in available)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, item),
+                child: Text(item.name),
+              ),
+          ],
+        ),
+      );
+      if (selected == null || !mounted) return;
+      final quantity = await _customQuantity(selected.name, 100);
+      if (quantity == null || !mounted) return;
+      final index = _composition.indexWhere((item) => item.recipeId == selected.id);
+      setState(() {
+        if (index < 0) {
+          _composition.add(DishRecipeSelection.fromRecipe(selected, quantity));
+        } else {
+          _composition[index] = DishRecipeSelection.fromRecipe(
+            selected, _composition[index].quantityGrams + quantity,
+          );
+        }
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _loadingItems = false);
+    }
+  }
+
+  Future<double?> _customQuantity(String name, double initial) async {
+    var value = initial;
+    return showDialog<double>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(name),
+        content: TextFormField(
+          initialValue: _editableNumber(initial),
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
+          decoration: const InputDecoration(labelText: 'Quantidade pronta', suffixText: 'g'),
+          onChanged: (text) => value = double.tryParse(text.replaceAll(',', '.')) ?? 0,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () {
+              if (value.isFinite && value > 0 && value <= 1000000) {
+                Navigator.pop(context, value);
+              }
+            },
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editCustomQuantity(int index) async {
+    final item = _composition[index];
+    final quantity = await _customQuantity(item.recipeName, item.quantityGrams);
+    if (quantity == null || !mounted) return;
+    setState(() => _composition[index] = item.copyWith(quantityGrams: quantity));
   }
 
   Future<void> _editQuantity(int index) async {
@@ -254,7 +348,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (!_isLabel && _ingredients.isEmpty) {
+    if (!_isLabel && _ingredients.isEmpty && _composition.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Adicione pelo menos um ingrediente.')),
       );
@@ -290,6 +384,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               finalWeightGrams: _isLabel ? 0 : _number(_finalWeight)!,
               ingredients: _isLabel ? [] : _ingredients,
               manualNutrition: manualNutrition,
+              compositionComponents: _isLabel ? [] : _composition,
             )
           : await repository.update(
               establishmentId: establishmentId,
@@ -300,6 +395,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               finalWeightGrams: _isLabel ? 0 : _number(_finalWeight)!,
               ingredients: _isLabel ? [] : _ingredients,
               manualNutrition: manualNutrition,
+              compositionComponents: _isLabel ? [] : _composition,
             );
       if (mounted) Navigator.of(context).pop(item);
     } catch (error) {
@@ -382,7 +478,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
               items: const [
                 DropdownMenuItem(
                   value: 'Taco',
-                  child: Text('Montar com alimentos da TACO'),
+                  child: Text('Montar com ingredientes'),
                 ),
                 DropdownMenuItem(
                   value: 'Label',
@@ -489,7 +585,12 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       'entram no preparo.',
       style: Theme.of(context).textTheme.bodySmall,
     ),
-    if (_ingredients.isEmpty)
+    OutlinedButton.icon(
+      onPressed: _saving || _loadingItems ? null : _addCustomItem,
+      icon: const Icon(Icons.soup_kitchen_outlined),
+      label: Text(_loadingItems ? 'Carregando...' : 'Adicionar item personalizado'),
+    ),
+    if (_ingredients.isEmpty && _composition.isEmpty)
       const Card(
         child: Padding(
           padding: EdgeInsets.all(24),
@@ -518,6 +619,18 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
             ),
           ),
         ),
+    for (var index = 0; index < _composition.length; index++)
+      Card(child: ListTile(
+        onTap: _saving ? null : () => _editCustomQuantity(index),
+        leading: const Icon(Icons.soup_kitchen_outlined),
+        title: Text(_composition[index].recipeName),
+        subtitle: Text('${_format(_composition[index].quantityGrams)} g • Item personalizado'),
+        trailing: IconButton(
+          tooltip: 'Remover item personalizado',
+          onPressed: _saving ? null : () => setState(() => _composition.removeAt(index)),
+          icon: const Icon(Icons.delete_outline),
+        ),
+      )),
     const SizedBox(height: 14),
     Text(
       'Peso dos ingredientes: ${_format(_rawWeight)} g',
@@ -540,7 +653,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
           leading: Icon(Icons.info_outline),
           title: Text('Estimativa nutricional parcial'),
           subtitle: Text(
-            'Alguns alimentos da TACO não possuem '
+            'Alguns ingredientes não possuem '
             'todos os nutrientes analisados.',
           ),
         ),
