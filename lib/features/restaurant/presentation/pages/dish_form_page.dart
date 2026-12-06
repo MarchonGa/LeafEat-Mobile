@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
@@ -39,8 +40,7 @@ class _DishFormPageState extends State<DishFormPage> {
   Dish? _persistedDish;
   late bool _hasNutritionInformation;
   late bool _automaticFromRecipes;
-  late bool _isVegan;
-  late bool _isLactoseFree;
+  final Map<String, int> _dietaryDeclarations = {};
   bool _saving = false;
 
   @override
@@ -70,8 +70,9 @@ class _DishFormPageState extends State<DishFormPage> {
     _automaticFromRecipes =
         dish != null &&
         (dish.recipeComponents.isNotEmpty || dish.foodComponents.isNotEmpty);
-    _isVegan = dish?.isVegan ?? false;
-    _isLactoseFree = dish?.isLactoseFree ?? false;
+    _dietaryDeclarations.addAll(dish?.dietaryDeclarations ?? const {});
+    if (dish?.isVegan == true) _dietaryDeclarations.putIfAbsent('vegan', () => 1);
+    if (dish?.isLactoseFree == true) _dietaryDeclarations.putIfAbsent('lactose', () => 1);
 
     if (dish != null) {
       for (final component in dish.recipeComponents) {
@@ -429,8 +430,9 @@ class _DishFormPageState extends State<DishFormPage> {
     'carbohydrateGrams': _hasNutritionInformation ? _number(_carbohydrate) : 0,
     'fatGrams': _hasNutritionInformation ? _number(_fat) : 0,
     'fiberGrams': _hasNutritionInformation ? _number(_fiber) : 0,
-    'isVegan': _isVegan,
-    'isLactoseFree': _isLactoseFree,
+    'isVegan': _dietaryDeclarations['vegan'] == 1,
+    'isLactoseFree': _dietaryDeclarations['lactose'] == 1,
+    'dietaryDeclarations': _dietaryDeclarations,
     'hasNutritionInformation': _hasNutritionInformation,
     'recipeComponents': _hasNutritionInformation && _automaticFromRecipes
         ? _recipeComponents.map((item) => item.toRequestJson()).toList()
@@ -705,15 +707,30 @@ class _DishFormPageState extends State<DishFormPage> {
                 ),
               ],
             ],
-            SwitchListTile(
-              title: const Text('Prato vegano'),
-              value: _isVegan,
-              onChanged: (value) => setState(() => _isVegan = value),
-            ),
-            SwitchListTile(
-              title: const Text('Sem lactose'),
-              value: _isLactoseFree,
-              onChanged: (value) => setState(() => _isLactoseFree = value),
+            ExpansionTile(
+              title: const Text('Preferências e restrições alimentares'),
+              subtitle: const Text('Classifique cada condição. Não informado não significa seguro.'),
+              children: [
+                for (final group in dietaryGroups.entries) ...[
+                  ListTile(title: Text(group.key, style: Theme.of(context).textTheme.titleMedium)),
+                  for (final option in group.value.entries)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _dietaryDeclarations[option.key] ?? 0,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: option.value, border: const OutlineInputBorder()),
+                        items: const [
+                          DropdownMenuItem(value: 0, child: Text('Não informado')),
+                          DropdownMenuItem(value: 1, child: Text('Compatível')),
+                          DropdownMenuItem(value: 2, child: Text('Incompatível')),
+                          DropdownMenuItem(value: 3, child: Text('Pode conter / contato cruzado')),
+                        ],
+                        onChanged: _saving ? null : (value) => setState(() => _dietaryDeclarations[option.key] = value ?? 0),
+                      ),
+                    ),
+                ],
+              ],
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
