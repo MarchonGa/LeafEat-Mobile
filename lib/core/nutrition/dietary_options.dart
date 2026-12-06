@@ -30,3 +30,32 @@ const dietaryGroups = <String, Map<String, String>>{
     'pepper': 'Pimenta',
   },
 };
+
+final dietaryLabels = [
+  for (final group in dietaryGroups.values) ...group.values,
+];
+
+String dietaryKey(String value) {
+  final normalized = value.trim().toLowerCase();
+  const aliases = {
+    'camarão': 'crustaceans', 'castanhas': 'tree_nuts',
+    'glúten': 'gluten', 'leite': 'milk', 'ovo': 'egg',
+    'lactose': 'lactose',
+  };
+  for (final group in dietaryGroups.values) {
+    for (final entry in group.entries) {
+      if (entry.key == normalized || entry.value.toLowerCase() == normalized) {
+        return entry.key;
+      }
+    }
+  }
+  return aliases[normalized] ?? normalized;
+}
+
+String dietaryLabel(String value) {
+  final key = dietaryKey(value);
+  for (final group in dietaryGroups.values) {
+    if (group.containsKey(key)) return group[key]!;
+  }
+  return value;
+}
