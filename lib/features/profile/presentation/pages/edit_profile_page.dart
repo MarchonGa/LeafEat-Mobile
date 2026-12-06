@@ -111,6 +111,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _description.text = profile.description ?? '';
   }
 
+  Future<void> _editLocation() async {
+    final profile = _profile;
+    if (profile == null) return;
+    if (_zipCode.text.replaceAll(RegExp(r'\D'), '') != (profile.zipCode ?? '').replaceAll(RegExp(r'\D'), '') ||
+        _addressNumber.text.trim() != (profile.addressNumber ?? '') ||
+        _neighborhood.text.trim() != (profile.neighborhood ?? '')) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Salve o novo endereço antes de publicar a localização.')));
+      return;
+    }
+    final updated = await Navigator.of(context).push<AccountProfile>(
+      MaterialPageRoute(builder: (_) => LocationPickerPage(profile: profile)),
+    );
+    if (mounted && updated != null) setState(() => _profile = updated);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final repository = _repository();
@@ -317,7 +332,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       leading: const Icon(Icons.location_on_outlined),
                       title: const Text('Localização no mapa'),
                       subtitle: const Text('Salve o endereço antes de definir o marcador público.'),
-                      onTap: _profile == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LocationPickerPage(profile: _profile!))),
+                      onTap: _profile == null || _saving ? null : _editLocation,
                     ),
                     const Align(
                       alignment: Alignment.centerLeft,

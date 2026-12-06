@@ -50,8 +50,8 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     if (session.token == null) return;
     setState(() => _busy = true);
     try {
-      await ProfileRepository(session.apiClient, session.token!).updateLocation(point?.latitude, point?.longitude);
-      if (mounted) Navigator.pop(context);
+      final updated = await ProfileRepository(session.apiClient, session.token!).updateLocation(point?.latitude, point?.longitude);
+      if (mounted) Navigator.pop(context, updated);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
