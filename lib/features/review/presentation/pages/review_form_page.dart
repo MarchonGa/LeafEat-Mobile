@@ -48,12 +48,9 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     } else if (session.token == null) {
       _visits = Future.value(const <CustomerVisit>[]);
     } else {
-      _visits = CustomerRepository(
-        session.apiClient,
-        session.token!,
-      ).visits().then(
-            (items) => items.where((item) => item.canReview).toList(),
-          );
+      _visits = CustomerRepository(session.apiClient, session.token!)
+          .visits()
+          .then((items) => items.where((item) => item.canReview).toList());
     }
   }
 
@@ -69,17 +66,16 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     if (session?.token == null) return;
     setState(() => _submitting = true);
     try {
-      await CustomerRepository(
-        session!.apiClient,
-        session.token!,
-      ).createReview({
-        'establishmentId': _visit!.establishmentId,
-        'dishId': _visit!.dishId,
-        'visitId': _visit!.id,
-        'dishRating': _dishRating.round(),
-        'environmentRating': _environmentRating.round(),
-        'comment': _commentController.text.trim(),
-      });
+      await CustomerRepository(session!.apiClient, session.token!).createReview(
+        {
+          'establishmentId': _visit!.establishmentId,
+          'dishId': _visit!.dishId,
+          'visitId': _visit!.id,
+          'dishRating': _dishRating.round(),
+          'environmentRating': _environmentRating.round(),
+          'comment': _commentController.text.trim(),
+        },
+      );
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -99,9 +95,8 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -185,8 +180,7 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                 _RatingField(
                   label: 'Nota do prato',
                   value: _dishRating,
-                  onChanged: (value) =>
-                      setState(() => _dishRating = value),
+                  onChanged: (value) => setState(() => _dishRating = value),
                 ),
                 _RatingField(
                   label: 'Nota do ambiente',
@@ -203,18 +197,15 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                     hintText: 'Conte como foi sua experiência',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) =>
-                      value == null || value.trim().length < 5
-                          ? 'Escreva um comentário com pelo menos 5 caracteres.'
-                          : null,
+                  validator: (value) => value == null || value.trim().length < 5
+                      ? 'Escreva um comentário com pelo menos 5 caracteres.'
+                      : null,
                 ),
                 const SizedBox(height: 22),
                 FilledButton.icon(
                   onPressed: _submitting ? null : _submit,
                   icon: const Icon(Icons.send),
-                  label: Text(
-                    _submitting ? 'Enviando...' : 'Enviar avaliação',
-                  ),
+                  label: Text(_submitting ? 'Enviando...' : 'Enviar avaliação'),
                 ),
               ],
             ),
@@ -238,20 +229,20 @@ class _RatingField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$label: ${value.round()} ★',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Slider(
-            value: value,
-            min: 1,
-            max: 5,
-            divisions: 4,
-            label: value.round().toString(),
-            onChanged: onChanged,
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '$label: ${value.round()} ★',
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+      Slider(
+        value: value,
+        min: 1,
+        max: 5,
+        divisions: 4,
+        label: value.round().toString(),
+        onChanged: onChanged,
+      ),
+    ],
+  );
 }

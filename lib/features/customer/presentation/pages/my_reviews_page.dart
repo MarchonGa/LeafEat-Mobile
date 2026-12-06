@@ -28,10 +28,7 @@ class _MyReviewsPageState extends State<MyReviewsPage> {
       throw 'Faça login como cliente para consultar suas avaliações.';
     }
 
-    final repository = CustomerRepository(
-      session.apiClient,
-      session.token!,
-    );
+    final repository = CustomerRepository(session.apiClient, session.token!);
     final visitsFuture = repository.visits();
     final reviewsFuture = repository.reviews();
     final visits = await visitsFuture;
@@ -68,15 +65,18 @@ class _MyReviewsPageState extends State<MyReviewsPage> {
             ),
           ],
           bottom: const TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Color(0xFFF0F7F0),
+            indicatorColor: Colors.white,
+            indicatorWeight: 3,
+            labelStyle: TextStyle(fontWeight: FontWeight.bold),
+            unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
             tabs: [
               Tab(
                 icon: Icon(Icons.pending_actions_outlined),
                 text: 'Pendentes',
               ),
-              Tab(
-                icon: Icon(Icons.rate_review_outlined),
-                text: 'Realizadas',
-              ),
+              Tab(icon: Icon(Icons.rate_review_outlined), text: 'Realizadas'),
             ],
           ),
         ),
@@ -97,10 +97,7 @@ class _MyReviewsPageState extends State<MyReviewsPage> {
             final data = snapshot.data ?? const _MyReviewsData();
             return TabBarView(
               children: [
-                _PendingReviewsTab(
-                  visits: data.pending,
-                  onRefresh: _refresh,
-                ),
+                _PendingReviewsTab(visits: data.pending, onRefresh: _refresh),
                 _CompletedReviewsTab(
                   reviews: data.completed,
                   onRefresh: _refresh,
@@ -115,10 +112,7 @@ class _MyReviewsPageState extends State<MyReviewsPage> {
 }
 
 class _PendingReviewsTab extends StatelessWidget {
-  const _PendingReviewsTab({
-    required this.visits,
-    required this.onRefresh,
-  });
+  const _PendingReviewsTab({required this.visits, required this.onRefresh});
 
   final List<CustomerVisit> visits;
   final Future<void> Function() onRefresh;
@@ -179,9 +173,7 @@ class _PendingReviewsTab extends StatelessWidget {
                     onPressed: () async {
                       await Navigator.of(context).push<void>(
                         MaterialPageRoute(
-                          builder: (_) => ReviewFormPage(
-                            initialVisit: visit,
-                          ),
+                          builder: (_) => ReviewFormPage(initialVisit: visit),
                         ),
                       );
                       await onRefresh();
@@ -200,10 +192,7 @@ class _PendingReviewsTab extends StatelessWidget {
 }
 
 class _CompletedReviewsTab extends StatelessWidget {
-  const _CompletedReviewsTab({
-    required this.reviews,
-    required this.onRefresh,
-  });
+  const _CompletedReviewsTab({required this.reviews, required this.onRefresh});
 
   final List<CustomerReview> reviews;
   final Future<void> Function() onRefresh;
@@ -251,9 +240,7 @@ class _CompletedReviewsTab extends StatelessWidget {
                       ),
                       Text(
                         grade,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -270,22 +257,15 @@ class _CompletedReviewsTab extends StatelessWidget {
                     children: [
                       Chip(label: Text('Prato: ${review.dishRating}')),
                       Chip(
-                        label: Text(
-                          'Ambiente: ${review.environmentRating}',
-                        ),
+                        label: Text('Ambiente: ${review.environmentRating}'),
                       ),
                       Chip(
                         avatar: const Icon(Icons.thumb_up_outlined, size: 18),
                         label: Text('Útil: ${review.helpfulCount}'),
                       ),
                       Chip(
-                        avatar: const Icon(
-                          Icons.thumb_down_outlined,
-                          size: 18,
-                        ),
-                        label: Text(
-                          'Não útil: ${review.notHelpfulCount}',
-                        ),
+                        avatar: const Icon(Icons.thumb_down_outlined, size: 18),
+                        label: Text('Não útil: ${review.notHelpfulCount}'),
                       ),
                     ],
                   ),
@@ -297,9 +277,7 @@ class _CompletedReviewsTab extends StatelessWidget {
                   if (hasResponse)
                     Card(
                       margin: EdgeInsets.zero,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .secondaryContainer,
+                      color: Theme.of(context).colorScheme.secondaryContainer,
                       child: ListTile(
                         leading: const Icon(Icons.storefront_outlined),
                         title: const Text('Resposta do restaurante'),
@@ -342,10 +320,7 @@ class _EmptyList extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 32,
-          vertical: 80,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 80),
         children: [
           Icon(icon, size: 72, color: AppColors.primary),
           const SizedBox(height: 16),
@@ -357,10 +332,7 @@ class _EmptyList extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   final String message;
   final Future<void> Function() onRetry;

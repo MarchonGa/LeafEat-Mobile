@@ -95,10 +95,25 @@ class _CustomerNavigationState extends State<_CustomerNavigation> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectPage,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: 'Mapa'),
-          NavigationDestination(icon: Icon(Icons.search), selectedIcon: Icon(Icons.travel_explore), label: 'Explorar'),
-          NavigationDestination(icon: Icon(Icons.qr_code_scanner), label: 'Avaliar'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Perfil'),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Mapa',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.search),
+            selectedIcon: Icon(Icons.travel_explore),
+            label: 'Explorar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.qr_code_scanner),
+            label: 'Avaliar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Perfil',
+          ),
         ],
       ),
     );
@@ -115,7 +130,12 @@ class _RestaurantNavigation extends StatefulWidget {
 
 class _RestaurantNavigationState extends State<_RestaurantNavigation> {
   late int _selectedIndex;
-  static const _pages = [RestaurantHomePage(), RestaurantMenuPage(), RestaurantReviewsPage(), ProfilePage()];
+  static const _pages = [
+    RestaurantHomePage(),
+    RestaurantMenuPage(),
+    RestaurantReviewsPage(),
+    ProfilePage(),
+  ];
 
   @override
   void initState() {
@@ -129,12 +149,28 @@ class _RestaurantNavigationState extends State<_RestaurantNavigation> {
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Início'),
-          NavigationDestination(icon: Icon(Icons.restaurant_menu), label: 'Cardápio'),
-          NavigationDestination(icon: Icon(Icons.reviews_outlined), selectedIcon: Icon(Icons.reviews), label: 'Avaliações'),
-          NavigationDestination(icon: Icon(Icons.store_outlined), selectedIcon: Icon(Icons.store), label: 'Perfil'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Início',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant_menu),
+            label: 'Cardápio',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.reviews_outlined),
+            selectedIcon: Icon(Icons.reviews),
+            label: 'Avaliações',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.store_outlined),
+            selectedIcon: Icon(Icons.store),
+            label: 'Perfil',
+          ),
         ],
       ),
     );

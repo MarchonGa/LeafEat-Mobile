@@ -7,43 +7,51 @@ import 'package:leafeat_mobile/core/network/api_exception.dart';
 
 class ApiClient {
   ApiClient({http.Client? httpClient, String? baseUrl})
-      : _httpClient = httpClient ?? http.Client(),
-        baseUrl = baseUrl ?? ApiConfig.baseUrl;
+    : _httpClient = httpClient ?? http.Client(),
+      baseUrl = baseUrl ?? ApiConfig.baseUrl;
 
   final http.Client _httpClient;
   final String baseUrl;
 
   Future<dynamic> get(String path, {String? token}) async {
-    final response = await _send(() => _httpClient.get(
-          Uri.parse('$baseUrl$path'),
-          headers: _headers(token: token),
-        ));
+    final response = await _send(
+      () => _httpClient.get(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers(token: token),
+      ),
+    );
     return _decode(response);
   }
 
   Future<dynamic> post(String path, {Object? body, String? token}) async {
-    final response = await _send(() => _httpClient.post(
-          Uri.parse('$baseUrl$path'),
-          headers: _headers(token: token),
-          body: jsonEncode(body),
-        ));
+    final response = await _send(
+      () => _httpClient.post(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers(token: token),
+        body: jsonEncode(body),
+      ),
+    );
     return _decode(response);
   }
 
   Future<dynamic> put(String path, {Object? body, String? token}) async {
-    final response = await _send(() => _httpClient.put(
-          Uri.parse('$baseUrl$path'),
-          headers: _headers(token: token),
-          body: jsonEncode(body),
-        ));
+    final response = await _send(
+      () => _httpClient.put(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers(token: token),
+        body: jsonEncode(body),
+      ),
+    );
     return _decode(response);
   }
 
   Future<dynamic> delete(String path, {String? token}) async {
-    final response = await _send(() => _httpClient.delete(
-          Uri.parse('$baseUrl$path'),
-          headers: _headers(token: token),
-        ));
+    final response = await _send(
+      () => _httpClient.delete(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers(token: token),
+      ),
+    );
     return _decode(response);
   }
 
@@ -54,24 +62,17 @@ class ApiClient {
     String? token,
   }) async {
     try {
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$baseUrl$path'),
-      );
+      final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
       request.headers.addAll({
         'Accept': 'application/json',
         if (token != null) 'Authorization': 'Bearer $token',
       });
       request.files.add(
-        http.MultipartFile.fromBytes(
-          'file',
-          bytes,
-          filename: fileName,
-        ),
+        http.MultipartFile.fromBytes('file', bytes, filename: fileName),
       );
       final streamed = await request.send().timeout(
-            const Duration(seconds: 45),
-          );
+        const Duration(seconds: 45),
+      );
       return _decode(await http.Response.fromStream(streamed));
     } catch (error) {
       if (error is ApiException) rethrow;
@@ -82,10 +83,10 @@ class ApiClient {
   }
 
   Map<String, String> _headers({String? token}) => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (token != null) 'Authorization': 'Bearer $token',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    if (token != null) 'Authorization': 'Bearer $token',
+  };
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
@@ -110,7 +111,8 @@ class ApiClient {
 
     var message = 'A operação não pôde ser concluída.';
     if (data is Map<String, dynamic>) {
-      message = data['message']?.toString() ?? _validationMessage(data) ?? message;
+      message =
+          data['message']?.toString() ?? _validationMessage(data) ?? message;
     }
     throw ApiException(message, statusCode: response.statusCode);
   }

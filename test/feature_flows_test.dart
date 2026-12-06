@@ -5,8 +5,9 @@ import 'package:leafeat_mobile/features/restaurant/presentation/pages/dish_form_
 import 'package:leafeat_mobile/features/review/presentation/pages/review_form_page.dart';
 
 void main() {
-  testWidgets('shows nutrition search targets and dietary filters',
-      (tester) async {
+  testWidgets('shows nutrition search targets and dietary filters', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: ExplorePage()));
 
     expect(find.text('Qual meta você quer atingir?'), findsOneWidget);
@@ -24,8 +25,9 @@ void main() {
     expect(find.text('Sem lactose'), findsOneWidget);
   });
 
-  testWidgets('switches to restaurant search and opens general filters',
-      (tester) async {
+  testWidgets('switches to restaurant search and opens general filters', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: ExplorePage()));
 
     await tester.tap(find.text('Restaurantes'));
@@ -48,15 +50,27 @@ void main() {
     expect(find.text('Pizzaria'), findsOneWidget);
   });
 
-  testWidgets('allows optional nutrition and shows automatic calories',
-      (tester) async {
+  testWidgets('allows optional nutrition and shows automatic calories', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: DishFormPage()));
     expect(find.text('Novo prato'), findsOneWidget);
     expect(find.text('Nome do prato'), findsOneWidget);
     expect(find.text('Informações por porção'), findsOneWidget);
+
+    final addNutrition = find.text('Adicionar informações nutricionais');
+
+    await tester.scrollUntilVisible(
+      addNutrition,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(addNutrition, findsOneWidget);
     expect(find.text('Prato ainda não metrificado'), findsOneWidget);
 
-    await tester.tap(find.text('Adicionar informações nutricionais'));
+    await tester.tap(addNutrition);
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -66,10 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Calorias calculadas automaticamente'),
-      findsOneWidget,
-    );
+    expect(find.text('Calorias calculadas automaticamente'), findsOneWidget);
     expect(find.text('0 kcal'), findsOneWidget);
   });
 
@@ -78,10 +89,7 @@ void main() {
     expect(find.text('Nota do prato: 5 ★'), findsOneWidget);
     expect(find.text('Nota do ambiente: 5 ★'), findsOneWidget);
 
-    await tester.drag(
-      find.byType(ListView),
-      const Offset(0, -400),
-    );
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
 
     expect(find.text('Enviar avaliação'), findsOneWidget);

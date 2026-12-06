@@ -17,23 +17,23 @@ class CustomerReview {
   });
 
   factory CustomerReview.fromJson(Map<String, dynamic> json) => CustomerReview(
-        id: json['id'] as String,
-        establishmentId: json['establishmentId'] as String,
-        establishmentName: json['establishmentName'] as String,
-        dishName: json['dishName'] as String?,
-        dishRating: json['dishRating'] as int,
-        environmentRating: json['environmentRating'] as int,
-        comment: json['comment'] as String,
-        createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
-        helpfulCount: (json['helpfulCount'] as num? ?? 0).toInt(),
-        notHelpfulCount: (json['notHelpfulCount'] as num? ?? 0).toInt(),
-        visitId: json['visitId']?.toString() ?? '',
-        presenceConfirmed: json['presenceConfirmed'] as bool? ?? false,
-        restaurantResponse: json['restaurantResponse'] as String?,
-        responseUpdatedAt: json['responseUpdatedAt'] == null
-            ? null
-            : DateTime.parse(json['responseUpdatedAt'] as String).toLocal(),
-      );
+    id: json['id'] as String,
+    establishmentId: json['establishmentId'] as String,
+    establishmentName: json['establishmentName'] as String,
+    dishName: json['dishName'] as String?,
+    dishRating: json['dishRating'] as int,
+    environmentRating: json['environmentRating'] as int,
+    comment: json['comment'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+    helpfulCount: (json['helpfulCount'] as num? ?? 0).toInt(),
+    notHelpfulCount: (json['notHelpfulCount'] as num? ?? 0).toInt(),
+    visitId: json['visitId']?.toString() ?? '',
+    presenceConfirmed: json['presenceConfirmed'] as bool? ?? false,
+    restaurantResponse: json['restaurantResponse'] as String?,
+    responseUpdatedAt: json['responseUpdatedAt'] == null
+        ? null
+        : DateTime.parse(json['responseUpdatedAt'] as String).toLocal(),
+  );
 
   final String id;
   final String establishmentId;

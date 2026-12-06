@@ -15,8 +15,7 @@ void main() {
     expect(preferences.vegan, isTrue);
     expect(preferences.lactoseFree, isFalse);
     expect(preferences.metricMenus, isTrue);
-    expect(preferences.dietaryRestrictions,
-        ['Camarão', 'Alimentos amarelos']);
+    expect(preferences.dietaryRestrictions, ['Camarão', 'Alimentos amarelos']);
     expect(preferences.toJson(), {
       'vegan': true,
       'lactoseFree': false,

@@ -83,7 +83,7 @@ void main() {
           'fiberGrams': 12.0,
           'isVegan': true,
           'isLactoseFree': true,
-        }
+        },
       ],
     });
 
@@ -148,7 +148,6 @@ void main() {
     expect(result.sodiumMilligrams, isNull);
   });
 
-
   test('maps a saved restaurant recipe and its ingredients', () {
     final recipe = RestaurantRecipe.fromJson({
       'id': 'recipe-id',
@@ -158,14 +157,8 @@ void main() {
       'rawIngredientsWeightGrams': 540.0,
       'finalWeightGrams': 600.0,
       'createdAt': '2026-11-18T12:00:00Z',
-      'total': {
-        'energyKcal': 503.2,
-        'proteinGrams': 11.44,
-      },
-      'per100Grams': {
-        'energyKcal': 83.866,
-        'proteinGrams': 1.906,
-      },
+      'total': {'energyKcal': 503.2, 'proteinGrams': 11.44},
+      'per100Grams': {'energyKcal': 83.866, 'proteinGrams': 1.906},
       'ingredients': [
         {
           'id': 'ingredient-id',
@@ -198,17 +191,13 @@ void main() {
       'category': 'Cereais e derivados',
       'per100Grams': {'energyKcal': 358.0},
     });
-    final selection = NutritionalFoodSelection(
-      food: food,
-      quantityGrams: 340,
-    );
+    final selection = NutritionalFoodSelection(food: food, quantityGrams: 340);
 
     expect(selection.toRequestJson(), {
       'nutritionalFoodId': 17,
       'quantityGrams': 340.0,
     });
   });
-
 
   test('maps a house recipe used as a dish component', () {
     final dish = Dish.fromJson({
@@ -237,9 +226,7 @@ void main() {
             'fatGrams': 1.68,
             'fiberGrams': 1.0,
           },
-          'contribution': {
-            'energyKcal': 311.12,
-          },
+          'contribution': {'energyKcal': 311.12},
         },
       ],
     });
@@ -262,7 +249,6 @@ void main() {
       'quantityGrams': 200.0,
     });
   });
-
 
   test('maps and sends a TACO food used directly in a dish', () {
     final dish = Dish.fromJson({
@@ -313,5 +299,4 @@ void main() {
       'quantityGrams': 100.0,
     });
   });
-
 }

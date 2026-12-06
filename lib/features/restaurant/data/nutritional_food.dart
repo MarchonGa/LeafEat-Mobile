@@ -16,13 +16,13 @@ class Nutrients {
   final double? sodiumMilligrams;
 
   factory Nutrients.fromJson(Map<String, dynamic> json) => Nutrients(
-        energyKcal: _asDouble(json['energyKcal']),
-        proteinGrams: _asDouble(json['proteinGrams']),
-        carbohydrateGrams: _asDouble(json['carbohydrateGrams']),
-        fatGrams: _asDouble(json['fatGrams']),
-        fiberGrams: _asDouble(json['fiberGrams']),
-        sodiumMilligrams: _asDouble(json['sodiumMilligrams']),
-      );
+    energyKcal: _asDouble(json['energyKcal']),
+    proteinGrams: _asDouble(json['proteinGrams']),
+    carbohydrateGrams: _asDouble(json['carbohydrateGrams']),
+    fatGrams: _asDouble(json['fatGrams']),
+    fiberGrams: _asDouble(json['fiberGrams']),
+    sodiumMilligrams: _asDouble(json['sodiumMilligrams']),
+  );
 
   Nutrients scaledTo(double grams) {
     final factor = grams / 100;
@@ -114,9 +114,9 @@ class NutritionalFoodPage {
       sourceVersion: json['sourceVersion']?.toString() ?? '',
       items: rawItems is List
           ? rawItems
-              .whereType<Map<String, dynamic>>()
-              .map(NutritionalFood.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(NutritionalFood.fromJson)
+                .toList(growable: false)
           : const [],
     );
   }

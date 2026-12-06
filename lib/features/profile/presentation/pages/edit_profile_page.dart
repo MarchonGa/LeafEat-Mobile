@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
@@ -82,8 +84,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _profile = profile;
     _name.text = profile.name;
     _email.text = profile.email;
-    _cnpj.text = profile.cnpj ?? '';
-    _zipCode.text = profile.zipCode ?? '';
+    _cnpj.text = const DocumentInputFormatter.cnpj().format(profile.cnpj ?? '');
+    _zipCode.text = const DocumentInputFormatter.cep().format(profile.zipCode ?? '');
     _addressNumber.text = profile.addressNumber ?? '';
     _neighborhood.text = profile.neighborhood ?? '';
     final profiles = RestaurantClassification.selectedFrom(
@@ -95,12 +97,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
         : profiles.first;
     _restaurantCuisineTypes
       ..clear()
-      ..addAll(RestaurantClassification.selectedFrom(
-        profile.category,
-        RestaurantClassification.cuisineTypes,
-      ));
-    _category.text =
-        RestaurantClassification.additionalFrom(profile.category);
+      ..addAll(
+        RestaurantClassification.selectedFrom(
+          profile.category,
+          RestaurantClassification.cuisineTypes,
+        ),
+      );
+    _category.text = RestaurantClassification.additionalFrom(profile.category);
     _description.text = profile.description ?? '';
   }
 
@@ -140,11 +143,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final session = AppSessionScope.read(context);
       final currentUser = session.user;
       if (currentUser != null) {
-        await session.updateUser(currentUser.copyWith(
-          name: profile.name,
-          email: profile.email,
-          dietaryRestrictions: profile.dietaryRestrictions,
-        ));
+        await session.updateUser(
+          currentUser.copyWith(
+            name: profile.name,
+            email: profile.email,
+            dietaryRestrictions: profile.dietaryRestrictions,
+          ),
+        );
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -154,9 +159,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -265,8 +269,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) =>
-                                const PublicProfileSettingsPage(),
+                            builder: (_) => const PublicProfileSettingsPage(),
                           ),
                         ),
                       ),
@@ -277,24 +280,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       _cnpj,
                       'CNPJ público',
                       validator: (value) => _digits(value, 14, 'O CNPJ'),
+                      inputFormatters: const [DocumentInputFormatter.cnpj()],
                       keyboardType: TextInputType.number,
                     ),
                     _field(
                       _zipCode,
                       'CEP',
                       validator: (value) => _digits(value, 8, 'O CEP'),
+                      inputFormatters: const [DocumentInputFormatter.cep()],
                       keyboardType: TextInputType.number,
                     ),
-                    _field(
-                      _addressNumber,
-                      'Número',
-                      validator: _required,
-                    ),
-                    _field(
-                      _neighborhood,
-                      'Bairro',
-                      validator: _required,
-                    ),
+                    _field(_addressNumber, 'Número', validator: _required),
+                    _field(_neighborhood, 'Bairro', validator: _required),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -311,10 +308,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             'Informação autodeclarada pelo estabelecimento.',
                       ),
                       items: RestaurantClassification.dietaryProfiles
-                          .map((item) => DropdownMenuItem(
-                                value: item,
-                                child: Text(item),
-                              ))
+                          .map(
+                            (item) => DropdownMenuItem(
+                              value: item,
+                              child: Text(item),
+                            ),
+                          )
                           .toList(growable: false),
                       onChanged: (value) => setState(() {
                         if (value != null) {
@@ -340,8 +339,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             .map(
                               (item) => FilterChip(
                                 label: Text(item),
-                                selected:
-                                    _restaurantCuisineTypes.contains(item),
+                                selected: _restaurantCuisineTypes.contains(
+                                  item,
+                                ),
                                 onSelected: (selected) => setState(() {
                                   selected
                                       ? _restaurantCuisineTypes.add(item)
@@ -353,10 +353,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _field(
-                      _category,
-                      'Outra especialidade (opcional)',
-                    ),
+                    _field(_category, 'Outra especialidade (opcional)'),
                     _field(
                       _description,
                       'Descrição pública',
@@ -388,6 +385,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     TextInputType? keyboardType,
     int maxLines = 1,
     String? helperText,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -395,6 +393,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         controller: controller,
         validator: validator,
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         maxLines: maxLines,
         decoration: InputDecoration(
           labelText: label,

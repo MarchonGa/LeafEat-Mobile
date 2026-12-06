@@ -10,8 +10,7 @@ class DishSearchResult {
   });
 
   factory DishSearchResult.fromJson(Map<String, dynamic> json) {
-    final establishmentJson =
-        json['establishment'] as Map<String, dynamic>;
+    final establishmentJson = json['establishment'] as Map<String, dynamic>;
     final dishJson = json['dish'] as Map<String, dynamic>;
     final dish = Dish.fromJson(dishJson);
 

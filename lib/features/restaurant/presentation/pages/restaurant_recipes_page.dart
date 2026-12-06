@@ -50,7 +50,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
     if (establishmentId == null || repository == null) {
       setState(() {
         _loading = false;
-        _error = 'Entre como restaurante para consultar os itens personalizados.';
+        _error =
+            'Entre como restaurante para consultar os itens personalizados.';
       });
       return;
     }
@@ -88,9 +89,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
       return;
     }
     setState(() => _entries.add(RecipeOrganizerEntry.fromRecipe(recipe)));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Item “${recipe.name}” salvo.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Item “${recipe.name}” salvo.')));
   }
 
   Future<String?> _askBarName({String initialValue = ''}) async {
@@ -319,9 +319,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error.toString())),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(error.toString())));
   }
 
   Future<void> _selectRecipe(RestaurantRecipe recipe) async {
@@ -350,11 +349,11 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
           ),
           FilledButton(
             onPressed: () {
-              final parsed =
-                  double.tryParse(controller.text.replaceAll(',', '.'));
-              Navigator.of(dialogContext).pop(
-                parsed != null && parsed > 0 ? parsed : null,
+              final parsed = double.tryParse(
+                controller.text.replaceAll(',', '.'),
               );
+              Navigator.of(dialogContext)
+                  .pop(parsed != null && parsed > 0 ? parsed : null);
             },
             child: const Text('Adicionar ao prato'),
           ),
@@ -365,13 +364,23 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
     if (quantity == null || !mounted) {
       return;
     }
-    Navigator.of(context).pop(
-      DishRecipeSelection.fromRecipe(recipe, quantity),
+    Navigator.of(context).pop(DishRecipeSelection.fromRecipe(recipe, quantity));
+  }
+
+  Future<void> _editRecipe(RestaurantRecipe recipe) async {
+    final updated = await Navigator.of(context).push<RestaurantRecipe>(
+      MaterialPageRoute(builder: (_) => RecipeFormPage(recipe: recipe)),
+    );
+    if (updated == null || !mounted) return;
+    await _load();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Item “${updated.name}” atualizado.')),
     );
   }
 
-  void _showDetails(RestaurantRecipe recipe) {
-    showModalBottomSheet<void>(
+  Future<void> _showDetails(RestaurantRecipe recipe) async {
+    final edit = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -400,9 +409,7 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
               ),
               const SizedBox(height: 10),
               Card(
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -415,13 +422,11 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                       const SizedBox(height: 8),
                       _NutrientRow(
                         label: 'Calorias',
-                        value:
-                            '${_format(recipe.per100Grams.energyKcal)} kcal',
+                        value: '${_format(recipe.per100Grams.energyKcal)} kcal',
                       ),
                       _NutrientRow(
                         label: 'Proteínas',
-                        value:
-                            '${_format(recipe.per100Grams.proteinGrams)} g',
+                        value: '${_format(recipe.per100Grams.proteinGrams)} g',
                       ),
                       _NutrientRow(
                         label: 'Carboidratos',
@@ -441,12 +446,26 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).pop(true),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Editar item'),
+              ),
               if (!recipe.isLabel) ...[
                 const Divider(height: 28),
                 Text(
                   'Composição',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+                for (final item in recipe.compositionComponents)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.soup_kitchen_outlined),
+                    title: Text(item.recipeName),
+                    subtitle: const Text('Item personalizado'),
+                    trailing: Text('${_format(item.quantityGrams)} g'),
+                  ),
                 for (final ingredient in recipe.ingredients)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -461,6 +480,7 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
         ),
       ),
     );
+    if (edit == true && mounted) await _editRecipe(recipe);
   }
 
   Widget _barTile(RecipeOrganizerEntry entry, {int? index}) {
@@ -482,9 +502,9 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
             child: Text(
               entry.name ?? 'Sem nome',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.onPrimaryContainer,
-                  ),
+                fontWeight: FontWeight.w700,
+                color: colors.onPrimaryContainer,
+              ),
             ),
           ),
           if (_editing) ...[
@@ -520,45 +540,45 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
         onTap: _editing
             ? null
             : () => widget.selectionMode
-                ? _selectRecipe(recipe)
-                : _showDetails(recipe),
+                  ? _selectRecipe(recipe)
+                  : _showDetails(recipe),
         leading: const CircleAvatar(child: Icon(Icons.soup_kitchen_outlined)),
         title: Text(recipe.name),
         subtitle: Text(
           recipe.isLabel
               ? 'Rótulo • ${_format(recipe.referenceServingGrams)} g por porção • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g'
-              : '${recipe.ingredients.length} ingredientes • ${_format(recipe.finalWeightGrams)} g prontos • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g',
+              : '${recipe.ingredients.length + recipe.compositionComponents.length} ingredientes • ${_format(recipe.finalWeightGrams)} g prontos • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g',
         ),
         trailing: widget.selectionMode
             ? const Icon(Icons.add_circle_outline)
             : _deletingId == recipe.id
-                ? const SizedBox.square(
-                    dimension: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : _editing && index != null
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: 'Excluir item',
-                            onPressed: () => _deleteRecipe(recipe),
-                            icon: const Icon(Icons.delete_outline),
-                          ),
-                          ReorderableDragStartListener(
-                            index: index,
-                            child: const Padding(
-                              padding: EdgeInsets.all(10),
-                              child: Icon(Icons.drag_handle),
-                            ),
-                          ),
-                        ],
-                      )
-                    : IconButton(
-                        tooltip: 'Excluir item',
-                        onPressed: () => _deleteRecipe(recipe),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
+            ? const SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : _editing && index != null
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Excluir item',
+                    onPressed: () => _deleteRecipe(recipe),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: const Padding(
+                      padding: EdgeInsets.all(10),
+                      child: Icon(Icons.drag_handle),
+                    ),
+                  ),
+                ],
+              )
+            : IconButton(
+                tooltip: 'Excluir item',
+                onPressed: () => _deleteRecipe(recipe),
+                icon: const Icon(Icons.delete_outline),
+              ),
       ),
     );
   }
@@ -602,13 +622,13 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
   }
 
   Widget _intro() => Text(
-        widget.selectionMode
-            ? 'Escolha um item e informe quantos gramas serão usados no prato.'
-            : _editing
-                ? 'Segure as três faixas e arraste. Cada barramento organiza os itens posicionados abaixo dele.'
-                : 'Cadastre itens reutilizáveis e organize-os em barramentos privados para o restaurante.',
-        style: Theme.of(context).textTheme.bodyLarge,
-      );
+    widget.selectionMode
+        ? 'Escolha um item e informe quantos gramas serão usados no prato.'
+        : _editing
+        ? 'Segure as três faixas e arraste. Cada barramento organiza os itens posicionados abaixo dele.'
+        : 'Cadastre itens reutilizáveis e organize-os em barramentos privados para o restaurante.',
+    style: Theme.of(context).textTheme.bodyLarge,
+  );
 
   Widget _normalList() {
     return RefreshIndicator(
@@ -677,8 +697,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
           widget.selectionMode
               ? 'Escolher item'
               : _editing
-                  ? 'Organizar itens'
-                  : 'Itens personalizados',
+              ? 'Organizar itens'
+              : 'Itens personalizados',
         ),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
@@ -701,8 +721,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
       body: _loading && _entries.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : _editing
-              ? _organizer()
-              : _normalList(),
+          ? _organizer()
+          : _normalList(),
       floatingActionButton: widget.selectionMode || _editing
           ? null
           : FloatingActionButton.extended(
@@ -734,10 +754,7 @@ class _NutrientRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label)),
-              Text(
-                value,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+              Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             ],
           ),
         ),
@@ -757,6 +774,6 @@ String _format(double? value) {
   return value
       .toStringAsFixed(2)
       .replaceFirst(RegExp(r'\.00$'), '')
-      .replaceFirst(RegExp(r'(\.[0-9])0$'), r'$1')
+      .replaceFirstMapped(RegExp(r'(\.[0-9])0$'), (match) => match.group(1)!)
       .replaceAll('.', ',');
 }

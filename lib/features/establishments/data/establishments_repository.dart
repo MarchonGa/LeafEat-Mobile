@@ -13,7 +13,9 @@ class EstablishmentsRepository {
     final json = await _api.get('/api/establishments');
     final summaries = json as List<dynamic>;
     return Future.wait(
-      summaries.map((item) => detail((item as Map<String, dynamic>)['id'] as String)),
+      summaries.map(
+        (item) => detail((item as Map<String, dynamic>)['id'] as String),
+      ),
     );
   }
 
@@ -29,27 +31,29 @@ class EstablishmentsRepository {
     double? fatGrams,
     bool vegan = false,
     bool lactoseFree = false,
+    List<String> dietaryRestrictions = const [],
   }) async {
     final parameters = <String, String>{
       if (calories != null) 'calories': calories.toString(),
-      if (proteinGrams != null)
-        'proteinGrams': proteinGrams.toString(),
+      if (proteinGrams != null) 'proteinGrams': proteinGrams.toString(),
       if (carbohydrateGrams != null)
         'carbohydrateGrams': carbohydrateGrams.toString(),
       if (fatGrams != null) 'fatGrams': fatGrams.toString(),
       if (vegan) 'vegan': 'true',
       if (lactoseFree) 'lactoseFree': 'true',
+      if (dietaryRestrictions.isNotEmpty) 'dietaryRestrictions': dietaryRestrictions.join(';'),
     };
     final query = Uri(queryParameters: parameters).query;
     final json = await _api.get('/api/dishes/search?$query');
     return (json as List<dynamic>)
-        .map((item) => DishSearchResult.fromJson(
-              item as Map<String, dynamic>,
-            ))
+        .map((item) => DishSearchResult.fromJson(item as Map<String, dynamic>))
         .toList(growable: false);
   }
 
-  Future<Dish> createDish(String establishmentId, Map<String, dynamic> body) async {
+  Future<Dish> createDish(
+    String establishmentId,
+    Map<String, dynamic> body,
+  ) async {
     final json = await _api.post(
       '/api/establishments/$establishmentId/dishes',
       body: body,

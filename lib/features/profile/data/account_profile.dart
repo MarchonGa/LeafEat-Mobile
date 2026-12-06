@@ -19,30 +19,29 @@ class AccountProfile {
   });
 
   factory AccountProfile.fromJson(Map<String, dynamic> json) => AccountProfile(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        email: json['email'] as String,
-        role: json['role'] as String,
-        dietaryRestrictions:
-            (json['dietaryRestrictions'] as List<dynamic>? ?? const [])
-                .map((item) => item.toString())
-                .toList(),
-        cnpj: json['cnpj'] as String?,
-        zipCode: json['zipCode'] as String?,
-        addressNumber: json['addressNumber'] as String?,
-        neighborhood: json['neighborhood'] as String?,
-        establishmentId: json['establishmentId'] as String?,
-        description: json['description'] as String?,
-        category: json['category'] as String?,
-        publicNameMode: json['publicNameMode'] as String? ?? 'FirstName',
-        publicAlias: json['publicAlias'] as String?,
-        showDietaryPreferences:
-            json['showDietaryPreferences'] as bool? ?? false,
-        publicDietaryPreferences:
-            (json['publicDietaryPreferences'] as List<dynamic>? ?? const [])
-                .map((item) => item.toString())
-                .toList(),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    email: json['email'] as String,
+    role: json['role'] as String,
+    dietaryRestrictions:
+        (json['dietaryRestrictions'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .toList(),
+    cnpj: json['cnpj'] as String?,
+    zipCode: json['zipCode'] as String?,
+    addressNumber: json['addressNumber'] as String?,
+    neighborhood: json['neighborhood'] as String?,
+    establishmentId: json['establishmentId'] as String?,
+    description: json['description'] as String?,
+    category: json['category'] as String?,
+    publicNameMode: json['publicNameMode'] as String? ?? 'FirstName',
+    publicAlias: json['publicAlias'] as String?,
+    showDietaryPreferences: json['showDietaryPreferences'] as bool? ?? false,
+    publicDietaryPreferences:
+        (json['publicDietaryPreferences'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .toList(),
+  );
 
   final String id;
   final String name;

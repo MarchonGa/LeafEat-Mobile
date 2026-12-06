@@ -37,14 +37,10 @@ class RestaurantRepository {
     return Dish.fromJson(json as Map<String, dynamic>);
   }
 
-  Future<void> deleteDish(
-    String establishmentId,
-    String dishId,
-  ) =>
-      _api.delete(
-        '/api/establishments/$establishmentId/dishes/$dishId',
-        token: _token,
-      );
+  Future<void> deleteDish(String establishmentId, String dishId) => _api.delete(
+    '/api/establishments/$establishmentId/dishes/$dishId',
+    token: _token,
+  );
 
   Future<Dish> getDish(String dishId) async {
     final json = await _api.get('/api/dishes/$dishId', token: _token);
@@ -70,21 +66,19 @@ class RestaurantRepository {
     String establishmentId,
     String dishId,
     String imageId,
-  ) =>
-      _api.delete(
-        '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId',
-        token: _token,
-      );
+  ) => _api.delete(
+    '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId',
+    token: _token,
+  );
 
   Future<void> setDishCover(
     String establishmentId,
     String dishId,
     String imageId,
-  ) =>
-      _api.put(
-        '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId/cover',
-        token: _token,
-      );
+  ) => _api.put(
+    '/api/establishments/$establishmentId/dishes/$dishId/images/$imageId/cover',
+    token: _token,
+  );
 
   Future<List<RestaurantVisit>> visits() async {
     final json = await _api.get(
@@ -92,33 +86,30 @@ class RestaurantRepository {
       token: _token,
     ) as List<dynamic>;
     return json
-        .map((item) =>
-            RestaurantVisit.fromJson(item as Map<String, dynamic>))
+        .map((item) => RestaurantVisit.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
   Future<void> confirmVisit(String id, String code) => _api.put(
-        '/api/restaurant/visits/$id/confirm',
-        body: {'confirmationCode': code},
-        token: _token,
-      );
+    '/api/restaurant/visits/$id/confirm',
+    body: {'confirmationCode': code},
+    token: _token,
+  );
 
-  Future<void> markNoShow(String id) => _api.put(
-        '/api/restaurant/visits/$id/no-show',
-        token: _token,
-      );
+  Future<void> markNoShow(String id) =>
+      _api.put('/api/restaurant/visits/$id/no-show', token: _token);
 
   Future<void> respondToReview(String id, String message) => _api.put(
-        '/api/restaurant/reviews/$id/response',
-        body: {'message': message},
-        token: _token,
-      );
+    '/api/restaurant/reviews/$id/response',
+    body: {'message': message},
+    token: _token,
+  );
 
   Future<void> saveReviewInternalNote(String id, String? note) => _api.put(
-        '/api/restaurant/reviews/$id/internal-note',
-        body: {'note': note},
-        token: _token,
-      );
+    '/api/restaurant/reviews/$id/internal-note',
+    body: {'note': note},
+    token: _token,
+  );
 
   Future<List<RestaurantReview>> reviews() async {
     final json = await _api.get(
@@ -126,17 +117,12 @@ class RestaurantRepository {
       token: _token,
     ) as List<dynamic>;
     return json
-        .map((item) => RestaurantReview.fromJson(
-              item as Map<String, dynamic>,
-            ))
+        .map((item) => RestaurantReview.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
   Future<RestaurantDashboard> dashboard() async {
-    final json = await _api.get(
-      '/api/restaurant/dashboard',
-      token: _token,
-    );
+    final json = await _api.get('/api/restaurant/dashboard', token: _token);
     return RestaurantDashboard.fromJson(json as Map<String, dynamic>);
   }
 }

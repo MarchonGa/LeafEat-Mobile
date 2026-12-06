@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:flutter/services.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/input/date_input_formatter.dart';
+import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
@@ -48,14 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final Set<String> _allergies = {};
   bool _submitting = false;
 
-  static const _commonAllergies = [
-    'Camarão',
-    'Amendoim',
-    'Castanhas',
-    'Glúten',
-    'Leite',
-    'Ovo',
-  ];
+  static final _commonAllergies = dietaryLabels;
 
   @override
   void dispose() {
@@ -320,6 +315,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       'CNPJ',
                       controller: _cnpj,
                       hint: '00.000.000/0000-00',
+                      inputFormatters: const [DocumentInputFormatter.cnpj()],
                       keyboard: TextInputType.number,
                       validator: (value) =>
                           value == null ||
@@ -339,7 +335,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       'Data de nascimento',
                       controller: _birthDate,
                       hint: 'dd/mm/aaaa',
-                      keyboard: TextInputType.datetime,
+                      keyboard: TextInputType.number,
                       validator: _birthDateRule,
                       inputFormatters: [DateInputFormatter()],
                       suffixIcon: IconButton(
@@ -532,6 +528,7 @@ class _RegisterPageState extends State<RegisterPage> {
           'CEP',
           controller: _zipCode,
           hint: '00000-000',
+          inputFormatters: const [DocumentInputFormatter.cep()],
           keyboard: TextInputType.number,
           validator: (value) =>
               value == null || value.replaceAll(RegExp(r'\D'), '').length != 8

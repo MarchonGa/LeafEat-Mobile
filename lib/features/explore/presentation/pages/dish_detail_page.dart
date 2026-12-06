@@ -8,11 +8,7 @@ import 'package:leafeat_mobile/features/review/data/public_review.dart';
 import 'package:leafeat_mobile/features/review/data/review_repository.dart';
 
 class DishDetailPage extends StatefulWidget {
-  const DishDetailPage({
-    required this.dish,
-    this.establishmentId,
-    super.key,
-  });
+  const DishDetailPage({required this.dish, this.establishmentId, super.key});
 
   final Dish dish;
   final String? establishmentId;
@@ -48,12 +44,8 @@ class _DishDetailPageState extends State<DishDetailPage> {
       _reviewsError = null;
     });
     try {
-      final reviews = await ReviewRepository(
-        session.apiClient,
-      ).dishReviews(
-        dish.id,
-        token: session.token,
-      );
+      final reviews = await ReviewRepository(session.apiClient)
+          .dishReviews(dish.id, token: session.token);
       if (!mounted) return;
       setState(() {
         _reviews = reviews;
@@ -63,21 +55,17 @@ class _DishDetailPageState extends State<DishDetailPage> {
       if (!mounted) return;
       setState(() {
         _loadingReviews = false;
-        _reviewsError =
-            'Não foi possível carregar as avaliações deste prato.';
+        _reviewsError = 'Não foi possível carregar as avaliações deste prato.';
       });
     }
   }
 
   Future<void> _vote(PublicReview review, int value) async {
     final session = AppSessionScope.read(context);
-    if (session.mode != UserMode.customer ||
-        session.token == null) {
+    if (session.mode != UserMode.customer || session.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Entre como cliente para avaliar a utilidade.',
-          ),
+          content: Text('Entre como cliente para avaliar a utilidade.'),
         ),
       );
       return;
@@ -85,9 +73,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
     if (review.isOwnReview) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Você não pode votar na própria avaliação.',
-          ),
+          content: Text('Você não pode votar na própria avaliação.'),
         ),
       );
       return;
@@ -109,21 +95,17 @@ class _DishDetailPageState extends State<DishDetailPage> {
               token: session.token!,
             );
       if (!mounted) return;
-      final index = _reviews.indexWhere(
-        (item) => item.id == review.id,
-      );
+      final index = _reviews.indexWhere((item) => item.id == review.id);
       if (index >= 0) {
         setState(() {
           _reviews = [..._reviews];
-          _reviews[index] =
-              _reviews[index].withVoteSummary(summary);
+          _reviews[index] = _reviews[index].withVoteSummary(summary);
         });
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) {
@@ -137,9 +119,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
   void _openPublicProfile(PublicReview review) {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => PublicCustomerProfilePage(
-          userId: review.authorId,
-        ),
+        builder: (_) => PublicCustomerProfilePage(userId: review.authorId),
       ),
     );
   }
@@ -175,9 +155,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
       time.hour,
       time.minute,
     );
-    if (scheduledAt.isBefore(
-      now.add(const Duration(minutes: 15)),
-    )) {
+    if (scheduledAt.isBefore(now.add(const Duration(minutes: 15)))) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -192,20 +170,17 @@ class _DishDetailPageState extends State<DishDetailPage> {
       _scheduling = true;
     });
     try {
-      final visit = await CustomerRepository(
-        session.apiClient,
-        token,
-      ).scheduleVisit(
-        establishmentId: widget.establishmentId!,
-        dishId: dish.id,
-        scheduledAt: scheduledAt,
-      );
+      final visit = await CustomerRepository(session.apiClient, token)
+          .scheduleVisit(
+            establishmentId: widget.establishmentId!,
+            dishId: dish.id,
+            scheduledAt: scheduledAt,
+          );
       if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title:
-              const Text('Visita avisada ao restaurante'),
+          title: const Text('Visita avisada ao restaurante'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -215,13 +190,10 @@ class _DishDetailPageState extends State<DishDetailPage> {
               const SizedBox(height: 16),
               SelectableText(
                 visit.confirmationCode,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -231,8 +203,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
           ),
           actions: [
             FilledButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).pop(),
               child: const Text('Entendi'),
             ),
           ],
@@ -240,9 +211,8 @@ class _DishDetailPageState extends State<DishDetailPage> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) {
@@ -256,13 +226,12 @@ class _DishDetailPageState extends State<DishDetailPage> {
   @override
   Widget build(BuildContext context) {
     final session = AppSessionScope.maybeRead(context);
-    final canSchedule = session?.token != null &&
+    final canSchedule =
+        session?.token != null &&
         session?.mode == UserMode.customer &&
         widget.establishmentId != null &&
         widget.establishmentId!.isNotEmpty;
-    final rating = dish.averageRating
-        .toStringAsFixed(1)
-        .replaceAll('.', ',');
+    final rating = dish.averageRating.toStringAsFixed(1).replaceAll('.', ',');
 
     return Scaffold(
       appBar: AppBar(
@@ -274,11 +243,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
         padding: const EdgeInsets.all(20),
         children: [
           if (dish.images.isEmpty)
-            const Icon(
-              Icons.lunch_dining,
-              size: 80,
-              color: AppColors.primary,
-            )
+            const Icon(Icons.lunch_dining, size: 80, color: AppColors.primary)
           else
             SizedBox(
               height: 230,
@@ -293,10 +258,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
                         errorBuilder: (_, _, _) => const ColoredBox(
                           color: Color(0xFFE7EEE5),
                           child: Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              size: 48,
-                            ),
+                            child: Icon(Icons.broken_image_outlined, size: 48),
                           ),
                         ),
                       ),
@@ -317,13 +279,9 @@ class _DishDetailPageState extends State<DishDetailPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                dish.totalReviews == 0
-                    ? Icons.star_border
-                    : Icons.star,
+                dish.totalReviews == 0 ? Icons.star_border : Icons.star,
                 color: dish.totalReviews == 0
-                    ? Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
+                    ? Theme.of(context).colorScheme.onSurfaceVariant
                     : Colors.amber,
               ),
               const SizedBox(width: 5),
@@ -344,13 +302,10 @@ class _DishDetailPageState extends State<DishDetailPage> {
           if (canSchedule) ...[
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed:
-                  _scheduling ? null : _scheduleVisit,
+              onPressed: _scheduling ? null : _scheduleVisit,
               icon: const Icon(Icons.event_available),
               label: Text(
-                _scheduling
-                    ? 'Enviando aviso...'
-                    : 'Vou comparecer ao local',
+                _scheduling ? 'Enviando aviso...' : 'Vou comparecer ao local',
               ),
             ),
             const SizedBox(height: 6),
@@ -378,23 +333,22 @@ class _DishDetailPageState extends State<DishDetailPage> {
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Proteínas',
-                    value: '${dish.proteinGrams.toStringAsFixed(1)} g',
+                    value: '${dish.proteinGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Carboidratos',
-                    value:
-                        '${dish.carbohydrateGrams.toStringAsFixed(1)} g',
+                    value: '${dish.carbohydrateGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Gorduras',
-                    value: '${dish.fatGrams.toStringAsFixed(1)} g',
+                    value: '${dish.fatGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Fibras',
-                    value: '${dish.fiberGrams.toStringAsFixed(1)} g',
+                    value: '${dish.fiberGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                 ],
               ),
@@ -426,20 +380,28 @@ class _DishDetailPageState extends State<DishDetailPage> {
                 ),
             ],
           ),
+          const SizedBox(height: 20),
+          Text('Ingredientes', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (dish.ingredientNames.isNotEmpty)
+            Text(dish.ingredientNames.join(', '))
+          else
+            const Text('Composição não informada.'),
+          if (dish.hasUnknownComposition)
+            const Text('A lista pode estar incompleta, inclusive para itens cadastrados por rótulo.'),
+          const Text('Em caso de alergia, confirme os ingredientes e o risco de contato cruzado com o restaurante.'),
           const SizedBox(height: 26),
           Row(
             children: [
               Expanded(
                 child: Text(
                   'Avaliações deste prato',
-                  style:
-                      Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
               IconButton(
                 tooltip: 'Atualizar avaliações',
-                onPressed:
-                    _loadingReviews ? null : _loadReviews,
+                onPressed: _loadingReviews ? null : _loadReviews,
                 icon: const Icon(Icons.refresh),
               ),
             ],
@@ -456,11 +418,9 @@ class _DishDetailPageState extends State<DishDetailPage> {
                 child: CircularProgressIndicator(),
               ),
             )
-          else if (_reviewsError != null &&
-              dish.reviews.isEmpty)
+          else if (_reviewsError != null && dish.reviews.isEmpty)
             Card(
-              color:
-                  Theme.of(context).colorScheme.errorContainer,
+              color: Theme.of(context).colorScheme.errorContainer,
               child: ListTile(
                 leading: const Icon(Icons.error_outline),
                 title: Text(_reviewsError!),
@@ -476,16 +436,14 @@ class _DishDetailPageState extends State<DishDetailPage> {
               _DishReviewCard(
                 review: review,
                 voting: _votingReviewId == review.id,
-                onAuthorTap: () =>
-                    _openPublicProfile(review),
+                onAuthorTap: () => _openPublicProfile(review),
                 onVote: (value) => _vote(review, value),
               )
           else if (dish.reviews.isNotEmpty)
             for (final review in dish.reviews)
               Card(
                 child: ListTile(
-                  leading:
-                      const Icon(Icons.person_outline),
+                  leading: const Icon(Icons.person_outline),
                   title: Text(
                     '${review.authorName} • ${review.rating.toStringAsFixed(1)} ★',
                   ),
@@ -496,9 +454,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
             const Card(
               child: ListTile(
                 leading: Icon(Icons.rate_review_outlined),
-                title: Text(
-                  'Este prato ainda não recebeu avaliações.',
-                ),
+                title: Text('Este prato ainda não recebeu avaliações.'),
               ),
             ),
         ],
@@ -537,8 +493,7 @@ class _DishReviewCard extends StatelessWidget {
               onTap: onAuthorTap,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
                     CircleAvatar(child: Text(initial)),
@@ -546,15 +501,10 @@ class _DishReviewCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         review.authorDisplayName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
-                    const Icon(
-                      Icons.person_search_outlined,
-                      size: 20,
-                    ),
+                    const Icon(Icons.person_search_outlined, size: 20),
                   ],
                 ),
               ),
@@ -565,29 +515,16 @@ class _DishReviewCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 Chip(
-                  avatar: const Icon(
-                    Icons.star,
-                    color: Colors.amber,
-                    size: 18,
-                  ),
-                  label:
-                      Text('Prato: ${review.dishRating}'),
+                  avatar: const Icon(Icons.star, color: Colors.amber, size: 18),
+                  label: Text('Prato: ${review.dishRating}'),
                 ),
                 Chip(
-                  avatar: const Icon(
-                    Icons.storefront_outlined,
-                    size: 18,
-                  ),
-                  label: Text(
-                    'Ambiente: ${review.environmentRating}',
-                  ),
+                  avatar: const Icon(Icons.storefront_outlined, size: 18),
+                  label: Text('Ambiente: ${review.environmentRating}'),
                 ),
                 if (review.presenceConfirmed)
                   const Chip(
-                    avatar: Icon(
-                      Icons.verified_user_outlined,
-                      size: 18,
-                    ),
+                    avatar: Icon(Icons.verified_user_outlined, size: 18),
                     label: Text('Presença confirmada'),
                   ),
               ],
@@ -597,20 +534,15 @@ class _DishReviewCard extends StatelessWidget {
             if (review.restaurantResponse != null) ...[
               const SizedBox(height: 12),
               Card(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
                         'Resposta oficial do restaurante',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
                       Text(review.restaurantResponse!),
@@ -625,37 +557,27 @@ class _DishReviewCard extends StatelessWidget {
             else
               Wrap(
                 spacing: 8,
-                crossAxisAlignment:
-                    WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: review.isOwnReview
-                        ? null
-                        : () => onVote(1),
+                    onPressed: review.isOwnReview ? null : () => onVote(1),
                     icon: Icon(
                       review.currentUserVote == 1
                           ? Icons.thumb_up
                           : Icons.thumb_up_outlined,
                     ),
-                    label: Text(
-                      'Útil ${review.helpfulCount}',
-                    ),
+                    label: Text('Útil ${review.helpfulCount}'),
                   ),
                   OutlinedButton.icon(
-                    onPressed: review.isOwnReview
-                        ? null
-                        : () => onVote(-1),
+                    onPressed: review.isOwnReview ? null : () => onVote(-1),
                     icon: Icon(
                       review.currentUserVote == -1
                           ? Icons.thumb_down
                           : Icons.thumb_down_outlined,
                     ),
-                    label: Text(
-                      'Não útil ${review.notHelpfulCount}',
-                    ),
+                    label: Text('Não útil ${review.notHelpfulCount}'),
                   ),
-                  if (review.isOwnReview)
-                    const Text('Sua avaliação'),
+                  if (review.isOwnReview) const Text('Sua avaliação'),
                 ],
               ),
           ],
@@ -666,10 +588,7 @@ class _DishReviewCard extends StatelessWidget {
 }
 
 class _NutritionTile extends StatelessWidget {
-  const _NutritionTile({
-    required this.label,
-    required this.value,
-  });
+  const _NutritionTile({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -680,8 +599,7 @@ class _NutritionTile extends StatelessWidget {
       title: Text(label),
       trailing: Text(
         value,
-        style:
-            const TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
     );
   }

@@ -7,9 +7,7 @@ class RecipeRepository {
   final ApiClient _apiClient;
   final String _token;
 
-  Future<List<RestaurantRecipe>> list(
-    String establishmentId,
-  ) async {
+  Future<List<RestaurantRecipe>> list(String establishmentId) async {
     final data = await _apiClient.get(
       '/api/establishments/$establishmentId/recipes',
       token: _token,
@@ -61,23 +59,19 @@ class RecipeRepository {
   Future<void> deleteBar({
     required String establishmentId,
     required String barId,
-  }) =>
-      _apiClient.delete(
-        '/api/establishments/$establishmentId/recipes/bars/$barId',
-        token: _token,
-      );
+  }) => _apiClient.delete(
+    '/api/establishments/$establishmentId/recipes/bars/$barId',
+    token: _token,
+  );
 
   Future<void> reorder({
     required String establishmentId,
     required List<RecipeOrganizerEntry> items,
-  }) =>
-      _apiClient.put(
-        '/api/establishments/$establishmentId/recipes/organization',
-        token: _token,
-        body: {
-          'items': items.map((item) => item.toReorderJson()).toList(),
-        },
-      );
+  }) => _apiClient.put(
+    '/api/establishments/$establishmentId/recipes/organization',
+    token: _token,
+    body: {'items': items.map((item) => item.toReorderJson()).toList()},
+  );
 
   Future<RestaurantRecipe> create({
     required String establishmentId,
@@ -86,6 +80,7 @@ class RecipeRepository {
     required String calculationMode,
     required double finalWeightGrams,
     required List<NutritionalFoodSelection> ingredients,
+    List<DishRecipeSelection> compositionComponents = const [],
     Map<String, dynamic>? manualNutrition,
   }) async {
     final data = await _apiClient.post(
@@ -96,23 +91,46 @@ class RecipeRepository {
         'description': description,
         'calculationMode': calculationMode,
         'finalWeightGrams': finalWeightGrams,
-        'ingredients': ingredients
-            .map((item) => item.toRequestJson())
-            .toList(),
+        'ingredients': ingredients.map((item) => item.toRequestJson()).toList(),
         'manualNutrition': manualNutrition,
+        'compositionComponents': compositionComponents.map((item) => item.toRequestJson()).toList(),
       },
     );
-    return RestaurantRecipe.fromJson(
-      data as Map<String, dynamic>,
+    return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<RestaurantRecipe> update({
+    required String establishmentId,
+    required String recipeId,
+    required String name,
+    required String description,
+    required String calculationMode,
+    required double finalWeightGrams,
+    required List<NutritionalFoodSelection> ingredients,
+    List<DishRecipeSelection> compositionComponents = const [],
+    Map<String, dynamic>? manualNutrition,
+  }) async {
+    final data = await _apiClient.put(
+      '/api/establishments/$establishmentId/recipes/$recipeId',
+      token: _token,
+      body: {
+        'name': name,
+        'description': description,
+        'calculationMode': calculationMode,
+        'finalWeightGrams': finalWeightGrams,
+        'ingredients': ingredients.map((item) => item.toRequestJson()).toList(),
+        'manualNutrition': manualNutrition,
+        'compositionComponents': compositionComponents.map((item) => item.toRequestJson()).toList(),
+      },
     );
+    return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
   }
 
   Future<void> delete({
     required String establishmentId,
     required String recipeId,
-  }) =>
-      _apiClient.delete(
-        '/api/establishments/$establishmentId/recipes/$recipeId',
-        token: _token,
-      );
+  }) => _apiClient.delete(
+    '/api/establishments/$establishmentId/recipes/$recipeId',
+    token: _token,
+  );
 }

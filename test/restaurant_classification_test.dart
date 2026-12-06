@@ -17,10 +17,7 @@ void main() {
       ),
       {'Pizzaria', 'Saudável'},
     );
-    expect(
-      RestaurantClassification.additionalFrom(category),
-      'Nordestina',
-    );
+    expect(RestaurantClassification.additionalFrom(category), 'Nordestina');
   });
 
   test('classification matching ignores accents and letter case', () {

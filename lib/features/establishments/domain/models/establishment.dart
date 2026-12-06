@@ -17,18 +17,18 @@ class Establishment {
   });
 
   factory Establishment.fromJson(Map<String, dynamic> json) => Establishment(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        category: json['category'] as String,
-        description: json['description'] as String,
-        address: json['address'] as String,
-        distanceKm: (json['distanceKm'] as num).toDouble(),
-        badgePercentage: (json['badgePercentage'] as num).toDouble(),
-        serverAverageRating: (json['averageRating'] as num?)?.toDouble(),
-        dishes: (json['dishes'] as List<dynamic>? ?? const [])
-            .map((item) => Dish.fromJson(item as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    category: json['category'] as String,
+    description: json['description'] as String,
+    address: json['address'] as String,
+    distanceKm: (json['distanceKm'] as num).toDouble(),
+    badgePercentage: (json['badgePercentage'] as num).toDouble(),
+    serverAverageRating: (json['averageRating'] as num?)?.toDouble(),
+    dishes: (json['dishes'] as List<dynamic>? ?? const [])
+        .map((item) => Dish.fromJson(item as Map<String, dynamic>))
+        .toList(),
+  );
 
   final String id;
   final String name;

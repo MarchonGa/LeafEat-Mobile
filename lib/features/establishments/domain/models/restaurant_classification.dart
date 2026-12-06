@@ -44,9 +44,7 @@ class RestaurantClassification {
 
   static String additionalFrom(String? category) {
     if (category == null || category.trim().isEmpty) return '';
-    final known = {...dietaryProfiles, ...cuisineTypes}
-        .map(_normalize)
-        .toSet();
+    final known = {...dietaryProfiles, ...cuisineTypes}.map(_normalize).toSet();
     return category
         .split(RegExp(r'\s*[•,;|]\s*'))
         .where((part) => part.trim().isNotEmpty)

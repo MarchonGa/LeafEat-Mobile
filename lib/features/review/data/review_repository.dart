@@ -20,27 +20,17 @@ class ReviewRepository {
         .toList();
   }
 
-  Future<List<PublicReview>> dishReviews(
-    String dishId, {
-    String? token,
-  }) async {
-    final json = await _api.get(
-      '/api/dishes/$dishId/reviews',
-      token: token,
-    );
+  Future<List<PublicReview>> dishReviews(String dishId, {String? token}) async {
+    final json = await _api.get('/api/dishes/$dishId/reviews', token: token);
     return (json as List<dynamic>)
         .whereType<Map<String, dynamic>>()
         .map(PublicReview.fromJson)
         .toList();
   }
 
-  Future<PublicCustomerProfile> publicProfile(
-    String userId,
-  ) async {
+  Future<PublicCustomerProfile> publicProfile(String userId) async {
     final json = await _api.get('/api/public-profiles/$userId');
-    return PublicCustomerProfile.fromJson(
-      json as Map<String, dynamic>,
-    );
+    return PublicCustomerProfile.fromJson(json as Map<String, dynamic>);
   }
 
   Future<Map<String, dynamic>> vote({

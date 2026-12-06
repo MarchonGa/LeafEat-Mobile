@@ -20,41 +20,48 @@ class Dish {
     this.recipeComponents = const [],
     this.foodComponents = const [],
     this.reviews = const [],
+    this.ingredientNames = const [],
+    this.hasUnknownComposition = true,
+    this.dietaryDeclarations = const {},
   });
 
   factory Dish.fromJson(Map<String, dynamic> json) => Dish(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String,
-        price: (json['price'] as num).toDouble(),
-        calories: (json['calories'] as num).toInt(),
-        proteinGrams: (json['proteinGrams'] as num).toDouble(),
-        carbohydrateGrams: (json['carbohydrateGrams'] as num).toDouble(),
-        fatGrams: (json['fatGrams'] as num).toDouble(),
-        fiberGrams: (json['fiberGrams'] as num).toDouble(),
-        isVegan: json['isVegan'] as bool,
-        isLactoseFree: json['isLactoseFree'] as bool,
-        hasNutritionInformation:
-            json['hasNutritionInformation'] as bool? ?? true,
-        serverAverageRating:
-            (json['averageRating'] as num?)?.toDouble(),
-        reviewCount: (json['reviewCount'] as num? ?? 0).toInt(),
-        images: (json['images'] as List<dynamic>?)
-                ?.whereType<Map<String, dynamic>>()
-                .map(DishImage.fromJson)
-                .toList(growable: false) ??
-            const [],
-        recipeComponents: (json['recipeComponents'] as List<dynamic>?)
-                ?.whereType<Map<String, dynamic>>()
-                .map(DishRecipeComponent.fromJson)
-                .toList(growable: false) ??
-            const [],
-        foodComponents: (json['foodComponents'] as List<dynamic>?)
-                ?.whereType<Map<String, dynamic>>()
-                .map(DishFoodComponent.fromJson)
-                .toList(growable: false) ??
-            const [],
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String,
+    price: (json['price'] as num).toDouble(),
+    calories: (json['calories'] as num).toInt(),
+    proteinGrams: (json['proteinGrams'] as num).toDouble(),
+    carbohydrateGrams: (json['carbohydrateGrams'] as num).toDouble(),
+    fatGrams: (json['fatGrams'] as num).toDouble(),
+    fiberGrams: (json['fiberGrams'] as num).toDouble(),
+    isVegan: json['isVegan'] as bool,
+    isLactoseFree: json['isLactoseFree'] as bool,
+    hasNutritionInformation: json['hasNutritionInformation'] as bool? ?? true,
+    serverAverageRating: (json['averageRating'] as num?)?.toDouble(),
+    reviewCount: (json['reviewCount'] as num? ?? 0).toInt(),
+    images:
+        (json['images'] as List<dynamic>?)
+            ?.whereType<Map<String, dynamic>>()
+            .map(DishImage.fromJson)
+            .toList(growable: false) ??
+        const [],
+    recipeComponents:
+        (json['recipeComponents'] as List<dynamic>?)
+            ?.whereType<Map<String, dynamic>>()
+            .map(DishRecipeComponent.fromJson)
+            .toList(growable: false) ??
+        const [],
+    ingredientNames: (json['ingredientNames'] as List?)?.whereType<String>().toList() ?? const [],
+    hasUnknownComposition: json['hasUnknownComposition'] as bool? ?? true,
+    dietaryDeclarations: (json['dietaryDeclarations'] as Map<String, dynamic>? ?? const {}).map((key, value) => MapEntry(key, (value as num).toInt())),
+    foodComponents:
+        (json['foodComponents'] as List<dynamic>?)
+            ?.whereType<Map<String, dynamic>>()
+            .map(DishFoodComponent.fromJson)
+            .toList(growable: false) ??
+        const [],
+  );
 
   final String id;
   final String name;
@@ -74,13 +81,17 @@ class Dish {
   final List<DishRecipeComponent> recipeComponents;
   final List<DishFoodComponent> foodComponents;
   final List<Review> reviews;
+  final List<String> ingredientNames;
+  final bool hasUnknownComposition;
+  final Map<String, int> dietaryDeclarations;
 
   static int calculateCalories({
     required double proteinGrams,
     required double carbohydrateGrams,
     required double fatGrams,
   }) {
-    return ((proteinGrams * 4) + (carbohydrateGrams * 4) + (fatGrams * 9)).round();
+    return ((proteinGrams * 4) + (carbohydrateGrams * 4) + (fatGrams * 9))
+        .round();
   }
 
   double get averageRating {
@@ -108,16 +119,15 @@ class DishImage {
   });
 
   factory DishImage.fromJson(Map<String, dynamic> json) => DishImage(
-        id: json['id']?.toString() ?? '',
-        url: json['url']?.toString() ?? '',
-        sortOrder: (json['sortOrder'] as num? ?? 0).toInt(),
-      );
+    id: json['id']?.toString() ?? '',
+    url: json['url']?.toString() ?? '',
+    sortOrder: (json['sortOrder'] as num? ?? 0).toInt(),
+  );
 
   final String id;
   final String url;
   final int sortOrder;
 }
-
 
 class DishRecipeComponent {
   const DishRecipeComponent({
@@ -152,16 +162,13 @@ class DishRecipeComponent {
       id: json['id']?.toString() ?? '',
       recipeId: json['recipeId']?.toString() ?? '',
       recipeName: json['recipeName']?.toString() ?? '',
-      quantityGrams:
-          (json['quantityGrams'] as num?)?.toDouble() ?? 0,
+      quantityGrams: (json['quantityGrams'] as num?)?.toDouble() ?? 0,
       energyKcal: (values['energyKcal'] as num?)?.toDouble(),
       proteinGrams: (values['proteinGrams'] as num?)?.toDouble(),
-      carbohydrateGrams:
-          (values['carbohydrateGrams'] as num?)?.toDouble(),
+      carbohydrateGrams: (values['carbohydrateGrams'] as num?)?.toDouble(),
       fatGrams: (values['fatGrams'] as num?)?.toDouble(),
       fiberGrams: (values['fiberGrams'] as num?)?.toDouble(),
-      sodiumMilligrams:
-          (values['sodiumMilligrams'] as num?)?.toDouble(),
+      sodiumMilligrams: (values['sodiumMilligrams'] as num?)?.toDouble(),
     );
   }
 }
@@ -199,21 +206,16 @@ class DishFoodComponent {
         : const <String, dynamic>{};
     return DishFoodComponent(
       id: json['id']?.toString() ?? '',
-      nutritionalFoodId:
-          (json['nutritionalFoodId'] as num?)?.toInt() ?? 0,
+      nutritionalFoodId: (json['nutritionalFoodId'] as num?)?.toInt() ?? 0,
       foodName: json['foodName']?.toString() ?? '',
       preparation: json['preparation']?.toString(),
-      quantityGrams:
-          (json['quantityGrams'] as num?)?.toDouble() ?? 0,
+      quantityGrams: (json['quantityGrams'] as num?)?.toDouble() ?? 0,
       energyKcal: (values['energyKcal'] as num?)?.toDouble(),
       proteinGrams: (values['proteinGrams'] as num?)?.toDouble(),
-      carbohydrateGrams:
-          (values['carbohydrateGrams'] as num?)?.toDouble(),
+      carbohydrateGrams: (values['carbohydrateGrams'] as num?)?.toDouble(),
       fatGrams: (values['fatGrams'] as num?)?.toDouble(),
       fiberGrams: (values['fiberGrams'] as num?)?.toDouble(),
-      sodiumMilligrams:
-          (values['sodiumMilligrams'] as num?)?.toDouble(),
+      sodiumMilligrams: (values['sodiumMilligrams'] as num?)?.toDouble(),
     );
   }
 }
-

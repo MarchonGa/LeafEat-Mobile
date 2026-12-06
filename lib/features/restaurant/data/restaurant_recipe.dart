@@ -10,9 +10,9 @@ class NutritionalFoodSelection {
   final double quantityGrams;
 
   Map<String, dynamic> toRequestJson() => {
-        'nutritionalFoodId': food.id,
-        'quantityGrams': quantityGrams,
-      };
+    'nutritionalFoodId': food.id,
+    'quantityGrams': quantityGrams,
+  };
 
   NutritionalFoodSelection copyWith({double? quantityGrams}) =>
       NutritionalFoodSelection(
@@ -36,6 +36,7 @@ class RestaurantRecipe {
     required this.total,
     required this.per100Grams,
     required this.ingredients,
+    this.compositionComponents = const [],
   });
 
   final String id;
@@ -51,6 +52,7 @@ class RestaurantRecipe {
   final Nutrients total;
   final Nutrients per100Grams;
   final List<RecipeIngredient> ingredients;
+  final List<DishRecipeSelection> compositionComponents;
 
   bool get isLabel => calculationMode == 'Label';
 
@@ -61,16 +63,15 @@ class RestaurantRecipe {
       establishmentId: json['establishmentId']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      calculationMode:
-          json['calculationMode']?.toString() ?? 'Taco',
+      calculationMode: json['calculationMode']?.toString() ?? 'Taco',
       rawIngredientsWeightGrams:
           (json['rawIngredientsWeightGrams'] as num?)?.toDouble() ?? 0,
-      finalWeightGrams:
-          (json['finalWeightGrams'] as num?)?.toDouble() ?? 0,
-      referenceServingGrams:
-          (json['referenceServingGrams'] as num?)?.toDouble(),
+      finalWeightGrams: (json['finalWeightGrams'] as num?)?.toDouble() ?? 0,
+      referenceServingGrams: (json['referenceServingGrams'] as num?)
+          ?.toDouble(),
       sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       total: Nutrients.fromJson(
         json['total'] is Map<String, dynamic>
@@ -82,11 +83,15 @@ class RestaurantRecipe {
             ? json['per100Grams'] as Map<String, dynamic>
             : const {},
       ),
+      compositionComponents: (json['compositionComponents'] as List? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DishRecipeSelection.fromCompositionJson)
+          .toList(growable: false),
       ingredients: rawIngredients is List
           ? rawIngredients
-              .whereType<Map<String, dynamic>>()
-              .map(RecipeIngredient.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(RecipeIngredient.fromJson)
+                .toList(growable: false)
           : const [],
     );
   }
@@ -167,13 +172,11 @@ class RecipeIngredient {
   factory RecipeIngredient.fromJson(Map<String, dynamic> json) =>
       RecipeIngredient(
         id: json['id']?.toString() ?? '',
-        nutritionalFoodId:
-            (json['nutritionalFoodId'] as num?)?.toInt() ?? 0,
+        nutritionalFoodId: (json['nutritionalFoodId'] as num?)?.toInt() ?? 0,
         description: json['description']?.toString() ?? '',
         preparation: json['preparation']?.toString(),
         category: json['category']?.toString() ?? '',
-        quantityGrams:
-            (json['quantityGrams'] as num?)?.toDouble() ?? 0,
+        quantityGrams: (json['quantityGrams'] as num?)?.toDouble() ?? 0,
         per100Grams: Nutrients.fromJson(
           json['per100Grams'] is Map<String, dynamic>
               ? json['per100Grams'] as Map<String, dynamic>
@@ -200,29 +203,37 @@ class DishRecipeSelection {
   final double quantityGrams;
   final Nutrients per100Grams;
 
+  factory DishRecipeSelection.fromCompositionJson(Map<String, dynamic> json) =>
+      DishRecipeSelection(
+        recipeId: json['recipeId']?.toString() ?? '',
+        recipeName: json['name']?.toString() ?? '',
+        quantityGrams: (json['quantityGrams'] as num?)?.toDouble() ?? 0,
+        per100Grams: Nutrients.fromJson(
+          json['per100Grams'] as Map<String, dynamic>? ?? const {},
+        ),
+      );
+
   factory DishRecipeSelection.fromRecipe(
     RestaurantRecipe recipe,
     double quantityGrams,
-  ) =>
-      DishRecipeSelection(
-        recipeId: recipe.id,
-        recipeName: recipe.name,
-        quantityGrams: quantityGrams,
-        per100Grams: recipe.per100Grams,
-      );
+  ) => DishRecipeSelection(
+    recipeId: recipe.id,
+    recipeName: recipe.name,
+    quantityGrams: quantityGrams,
+    per100Grams: recipe.per100Grams,
+  );
 
-  DishRecipeSelection copyWith({double? quantityGrams}) =>
-      DishRecipeSelection(
-        recipeId: recipeId,
-        recipeName: recipeName,
-        quantityGrams: quantityGrams ?? this.quantityGrams,
-        per100Grams: per100Grams,
-      );
+  DishRecipeSelection copyWith({double? quantityGrams}) => DishRecipeSelection(
+    recipeId: recipeId,
+    recipeName: recipeName,
+    quantityGrams: quantityGrams ?? this.quantityGrams,
+    per100Grams: per100Grams,
+  );
 
   Map<String, dynamic> toRequestJson() => {
-        'recipeId': recipeId,
-        'quantityGrams': quantityGrams,
-      };
+    'recipeId': recipeId,
+    'quantityGrams': quantityGrams,
+  };
 }
 
 class DishFoodSelection {
@@ -240,9 +251,7 @@ class DishFoodSelection {
   final double quantityGrams;
   final Nutrients per100Grams;
 
-  factory DishFoodSelection.fromCatalog(
-    NutritionalFoodSelection selection,
-  ) =>
+  factory DishFoodSelection.fromCatalog(NutritionalFoodSelection selection) =>
       DishFoodSelection(
         nutritionalFoodId: selection.food.id,
         foodName: selection.food.description,
@@ -251,18 +260,16 @@ class DishFoodSelection {
         per100Grams: selection.food.per100Grams,
       );
 
-  DishFoodSelection copyWith({double? quantityGrams}) =>
-      DishFoodSelection(
-        nutritionalFoodId: nutritionalFoodId,
-        foodName: foodName,
-        preparation: preparation,
-        quantityGrams: quantityGrams ?? this.quantityGrams,
-        per100Grams: per100Grams,
-      );
+  DishFoodSelection copyWith({double? quantityGrams}) => DishFoodSelection(
+    nutritionalFoodId: nutritionalFoodId,
+    foodName: foodName,
+    preparation: preparation,
+    quantityGrams: quantityGrams ?? this.quantityGrams,
+    per100Grams: per100Grams,
+  );
 
   Map<String, dynamic> toRequestJson() => {
-        'nutritionalFoodId': nutritionalFoodId,
-        'quantityGrams': quantityGrams,
-      };
+    'nutritionalFoodId': nutritionalFoodId,
+    'quantityGrams': quantityGrams,
+  };
 }
-

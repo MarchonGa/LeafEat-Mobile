@@ -34,14 +34,13 @@ class ProfileRepository {
     required String currentPassword,
     required String newPassword,
     required String confirmPassword,
-  }) =>
-      _api.put(
-        '/api/profile/password',
-        token: _token,
-        body: {
-          'currentPassword': currentPassword,
-          'newPassword': newPassword,
-          'confirmPassword': confirmPassword,
-        },
-      );
+  }) => _api.put(
+    '/api/profile/password',
+    token: _token,
+    body: {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+      'confirmPassword': confirmPassword,
+    },
+  );
 }
