@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -10,9 +11,11 @@ import 'package:leafeat_mobile/features/explore/presentation/pages/dish_detail_p
 import 'package:leafeat_mobile/features/explore/presentation/widgets/badge_chip.dart';
 
 class EstablishmentDetailPage extends StatefulWidget {
-  const EstablishmentDetailPage({required this.establishment, super.key});
+  const EstablishmentDetailPage({required this.establishment, this.selectedDish, this.nutritionTargets = const {}, super.key});
 
   final Establishment establishment;
+  final Dish? selectedDish;
+  final Map<String, double> nutritionTargets;
 
   @override
   State<EstablishmentDetailPage> createState() =>
@@ -145,6 +148,35 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final session = AppSessionScope.maybeRead(context);
+    final preferences = session?.foodPreferences;
+    final restrictions = {
+      ...(preferences?.dietaryRestrictions ?? session?.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
+      if (preferences?.vegan == true) 'vegan',
+      if (preferences?.lactoseFree == true) 'lactose',
+    };
+    bool compatible(Dish dish) => restrictions.every((key) => dish.dietaryDeclarations[key] == 1);
+    double score(Dish dish) {
+      if (!dish.hasNutritionInformation) return double.infinity;
+      final actual = {'calories': dish.calories.toDouble(), 'protein': dish.proteinGrams, 'carbohydrate': dish.carbohydrateGrams, 'fat': dish.fatGrams};
+      return widget.nutritionTargets.entries.fold<double>(0, (sum, target) =>
+          sum + (actual[target.key]! - target.value).abs() / target.value);
+    }
+    final dishes = [...establishment.dishes];
+    final selected = widget.selectedDish;
+    if ((_loadingDetails || _detailsError != null) && selected != null && !dishes.any((dish) => dish.id == selected.id)) {
+      dishes.add(selected);
+    }
+    if (selected != null || restrictions.isNotEmpty) {
+      dishes.sort((a, b) {
+        final compatibility = (compatible(b) ? 1 : 0).compareTo(compatible(a) ? 1 : 0);
+        if (compatibility != 0) return compatibility;
+        final selection = (b.id == selected?.id ? 1 : 0).compareTo(a.id == selected?.id ? 1 : 0);
+        if (selection != 0) return selection;
+        final ranking = score(a).compareTo(score(b));
+        return ranking != 0 ? ranking : a.name.compareTo(b.name);
+      });
+    }
     final environmentRating = establishment.averageRating
         .toStringAsFixed(1)
         .replaceAll('.', ',');
@@ -246,7 +278,7 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
             'As notas e avaliações são apresentadas separadamente em cada prato.',
           ),
           const SizedBox(height: 12),
-          if (!_loadingDetails && establishment.dishes.isEmpty)
+          if (!_loadingDetails && dishes.isEmpty)
             const Card(
               child: ListTile(
                 leading: Icon(Icons.restaurant_menu_outlined),
@@ -254,9 +286,9 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
               ),
             )
           else
-            ...establishment.dishes.map(
+            ...dishes.map(
               (dish) =>
-                  _DishCard(dish: dish, establishmentId: establishment.id),
+                  _DishCard(dish: dish, establishmentId: establishment.id, highlighted: dish.id == selected?.id && compatible(dish), unconfirmed: restrictions.isNotEmpty && !compatible(dish)),
             ),
         ],
       ),
@@ -265,7 +297,10 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
 }
 
 class _DishCard extends StatelessWidget {
-  const _DishCard({required this.dish, required this.establishmentId});
+  const _DishCard({required this.dish, required this.establishmentId, this.highlighted = false, this.unconfirmed = false});
+
+  final bool highlighted;
+  final bool unconfirmed;
 
   final Dish dish;
   final String establishmentId;
@@ -275,6 +310,9 @@ class _DishCard extends StatelessWidget {
     final rating = dish.averageRating.toStringAsFixed(1).replaceAll('.', ',');
 
     return Card(
+      elevation: highlighted ? 8 : null,
+      shadowColor: highlighted ? Colors.green : null,
+      shape: highlighted ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Colors.green, width: 2.5)) : null,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
@@ -306,6 +344,8 @@ class _DishCard extends StatelessWidget {
                     ? '${dish.calories} kcal • R\$ ${dish.price.toStringAsFixed(2).replaceAll('.', ',')}'
                     : 'Não metrificado • R\$ ${dish.price.toStringAsFixed(2).replaceAll('.', ',')}',
               ),
+              if (highlighted) const Text('Prato selecionado na busca', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+              if (unconfirmed) const Text('Compatibilidade não confirmada para suas restrições.'),
               const SizedBox(height: 5),
               Row(
                 children: [
