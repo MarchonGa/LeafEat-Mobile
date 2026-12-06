@@ -1211,7 +1211,7 @@ class _NutrientChip extends StatelessWidget {
     final color = exact ? Colors.green.shade700 : null;
     return Chip(
       avatar: exact ? Icon(Icons.check, size: 17, color: color) : null,
-      label: Text('$label: $value'),
+      label: Text('$label: $value', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       side: exact ? BorderSide(color: color!) : null,
     );
   }
