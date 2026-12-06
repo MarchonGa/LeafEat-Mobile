@@ -97,6 +97,31 @@ class RecipeRepository {
     return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
   }
 
+  Future<RestaurantRecipe> update({
+    required String establishmentId,
+    required String recipeId,
+    required String name,
+    required String description,
+    required String calculationMode,
+    required double finalWeightGrams,
+    required List<NutritionalFoodSelection> ingredients,
+    Map<String, dynamic>? manualNutrition,
+  }) async {
+    final data = await _apiClient.put(
+      '/api/establishments/$establishmentId/recipes/$recipeId',
+      token: _token,
+      body: {
+        'name': name,
+        'description': description,
+        'calculationMode': calculationMode,
+        'finalWeightGrams': finalWeightGrams,
+        'ingredients': ingredients.map((item) => item.toRequestJson()).toList(),
+        'manualNutrition': manualNutrition,
+      },
+    );
+    return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
+  }
+
   Future<void> delete({
     required String establishmentId,
     required String recipeId,
