@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'photo_gallery_page.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
@@ -262,7 +263,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
                   for (final image in dish.images)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(18),
-                      child: Image.network(
+                      child: GestureDetector(onTap: () => openDishGallery(context, dish.images, dish.images.indexOf(image)), child: Image.network(
                         image.url,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => const ColoredBox(
@@ -271,7 +272,7 @@ class _DishDetailPageState extends State<DishDetailPage> {
                             child: Icon(Icons.broken_image_outlined, size: 48),
                           ),
                         ),
-                      ),
+                      )),
                     ),
                 ],
               ),
