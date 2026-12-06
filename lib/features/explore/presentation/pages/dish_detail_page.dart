@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
+import 'package:leafeat_mobile/core/nutrition/ingredient_display.dart';
 import 'package:leafeat_mobile/features/customer/data/customer_repository.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/dish.dart';
 import 'package:leafeat_mobile/features/profile/presentation/pages/public_customer_profile_page.dart';
@@ -226,6 +228,14 @@ class _DishDetailPageState extends State<DishDetailPage> {
   @override
   Widget build(BuildContext context) {
     final session = AppSessionScope.maybeRead(context);
+    final restrictions = <String>{
+      if (session?.mode == UserMode.customer) ...[
+        ...(session?.foodPreferences?.dietaryRestrictions ??
+            session?.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
+        if (session?.foodPreferences?.vegan == true) 'vegan',
+        if (session?.foodPreferences?.lactoseFree == true) 'lactose',
+      ],
+    };
     final canSchedule =
         session?.token != null &&
         session?.mode == UserMode.customer &&
@@ -384,12 +394,41 @@ class _DishDetailPageState extends State<DishDetailPage> {
           Text('Ingredientes', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (dish.ingredientNames.isNotEmpty)
-            Text(dish.ingredientNames.join(', '))
+            for (final name in dish.ingredientNames)
+              _IngredientRow(
+                name: name,
+                restrictions: restrictions,
+                knownComposition: !dish.hasUnknownComposition,
+              )
           else
             const Text('Composição não informada.'),
+          const SizedBox(height: 8),
           if (dish.hasUnknownComposition)
             const Text('A lista pode estar incompleta, inclusive para itens cadastrados por rótulo.'),
-          const Text('Em caso de alergia, confirme os ingredientes e o risco de contato cruzado com o restaurante.'),
+          for (final key in restrictions)
+            if (dish.dietaryDeclarations[key] != 1)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  dish.dietaryDeclarations[key] == 2
+                      ? Icons.error_outline
+                      : dish.dietaryDeclarations[key] == 3
+                          ? Icons.warning_amber_rounded
+                          : Icons.help_outline,
+                  color: dish.dietaryDeclarations[key] == 2
+                      ? Theme.of(context).colorScheme.error
+                      : dish.dietaryDeclarations[key] == 3
+                          ? Colors.amber.shade900
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                title: Text(dietaryLabel(key)),
+                subtitle: Text(switch (dish.dietaryDeclarations[key]) {
+                  2 => 'Prato declarado incompatível pelo restaurante.',
+                  3 => 'Prato pode conter ou ter contato cruzado, segundo o restaurante.',
+                  _ => 'Compatibilidade do prato não informada.',
+                }),
+              ),
+          const Text('Os indicadores por ingrediente são apenas pistas pelo nome, não garantem segurança. Em caso de alergia, confirme os ingredientes e o risco de contato cruzado com o restaurante.'),
           const SizedBox(height: 26),
           Row(
             children: [
@@ -600,6 +639,66 @@ class _NutritionTile extends StatelessWidget {
       trailing: Text(
         value,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+class _IngredientRow extends StatelessWidget {
+  const _IngredientRow({
+    required this.name,
+    required this.restrictions,
+    required this.knownComposition,
+  });
+
+  final String name;
+  final Set<String> restrictions;
+  final bool knownComposition;
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = possibleIngredientRestrictions(name, restrictions);
+    final explicitPork = knownComposition &&
+        restrictions.contains('pork') && isExplicitPorkIngredient(name);
+    final possible = matches.isNotEmpty;
+    final color = explicitPork
+        ? Theme.of(context).colorScheme.error
+        : possible
+            ? Colors.amber.shade900
+            : knownComposition
+                ? AppColors.primary
+                : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            explicitPork
+                ? Icons.error_outline
+                : possible
+                    ? Icons.warning_amber_rounded
+                    : knownComposition
+                        ? Icons.circle
+                        : Icons.help_outline,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(formatIngredientName(name, knownComposition: knownComposition)),
+                if (possible)
+                  Text(
+                    '${explicitPork ? "Incompatível pelo nome" : "Possível incompatibilidade"}: ${matches.map(dietaryLabel).join("; ")}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
