@@ -19,15 +19,21 @@ void main() {
 
     final customerChip = find.widgetWithText(ChoiceChip, 'Cliente');
     expect(customerChip, findsOneWidget);
+    await tester.ensureVisible(customerChip);
+    await tester.pumpAndSettle();
     await tester.tap(customerChip);
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Cliente LeafEat'), -300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Cliente LeafEat'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
     expect(find.text('Confirmar remoção de favoritos'), findsNothing);
 
     final restaurantChip = find.widgetWithText(ChoiceChip, 'Restaurante');
+    await tester.scrollUntilVisible(restaurantChip, 300, scrollable: find.byType(Scrollable).first);
     expect(restaurantChip, findsOneWidget);
+    await tester.ensureVisible(restaurantChip);
+    await tester.pumpAndSettle();
     await tester.tap(restaurantChip);
     await tester.pumpAndSettle();
 
