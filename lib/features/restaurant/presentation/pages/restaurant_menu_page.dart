@@ -64,6 +64,20 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
   }
 
   Future<void> _openForm({Dish? dish, int? index}) async {
+    if (dish != null) {
+      final session = AppSessionScope.read(context);
+      final token = session.token;
+      if (token == null) return;
+      try {
+        dish = await RestaurantRepository(session.apiClient, token).getDish(dish.id);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        }
+        return;
+      }
+      if (!mounted) return;
+    }
     final result = await Navigator.of(
       context,
     ).push<Dish>(MaterialPageRoute(builder: (_) => DishFormPage(dish: dish)));
