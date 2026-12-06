@@ -20,6 +20,7 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
   NutritionGoals _goals = const NutritionGoals();
   bool _initialized = false;
   bool _loading = true;
+  bool _savingGoals = false;
   String? _error;
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
   DateTime _today = DateUtils.dateOnly(DateTime.now());
@@ -119,6 +120,9 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
   }
 
   Future<void> _editGoals() async {
+    if (_savingGoals) return;
+    final repository = _repository();
+    if (repository == null) return;
     final goals = await showModalBottomSheet<NutritionGoals>(
       context: context,
       isScrollControlled: true,
@@ -126,8 +130,9 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
       builder: (_) => _NutritionGoalsForm(initial: _goals),
     );
     if (goals == null || !mounted) return;
+    setState(() => _savingGoals = true);
     try {
-      final saved = await _repository()!.updateNutritionGoals(goals);
+      final saved = await repository.updateNutritionGoals(goals);
       if (!mounted) return;
       setState(() => _goals = saved);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -144,6 +149,8 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(error.toString())));
       }
+    } finally {
+      if (mounted) setState(() => _savingGoals = false);
     }
   }
 
@@ -210,7 +217,11 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(_error!, textAlign: TextAlign.center),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  OutlinedButton(onPressed: _load, child: const Text('Tentar novamente')),
+                ]),
               ),
             )
           : RefreshIndicator(
@@ -227,10 +238,10 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: _editGoals,
+                        onPressed: _savingGoals ? null : _editGoals,
                         icon: const Icon(Icons.flag_outlined),
                         label: Text(
-                          _goals.isConfigured
+                          _savingGoals ? 'Salvando...' : _goals.isConfigured
                               ? 'Editar metas'
                               : 'Definir metas',
                         ),
@@ -423,7 +434,9 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
     final protein = _number(1);
     final carbohydrate = _number(2);
     final fat = _number(3);
-    if (protein == null || carbohydrate == null || fat == null) {
+    if (protein == null || carbohydrate == null || fat == null ||
+        !protein.isFinite || !carbohydrate.isFinite || !fat.isFinite ||
+        !(protein * 4 + carbohydrate * 4 + fat * 9).isFinite) {
       _controllers[0].clear();
       return;
     }
