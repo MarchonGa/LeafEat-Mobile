@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -91,9 +92,13 @@ class ApiClient {
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       return await request().timeout(const Duration(seconds: 12));
-    } catch (_) {
+    } on TimeoutException {
       throw const ApiException(
-        'Não foi possível acessar a API. Confirme se o backend está em execução.',
+        'O serviço demorou a responder. Verifique sua conexão e tente novamente.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'Não foi possível conectar. Verifique o Wi-Fi ou os dados móveis e tente novamente.',
       );
     }
   }
@@ -110,7 +115,9 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) return data;
 
     var message = 'A operação não pôde ser concluída.';
-    if (data is Map<String, dynamic>) {
+    if (response.statusCode >= 500) {
+      message = 'O serviço está temporariamente indisponível. Tente novamente em instantes.';
+    } else if (data is Map<String, dynamic>) {
       message =
           data['message']?.toString() ?? _validationMessage(data) ?? message;
     }
