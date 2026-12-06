@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/estimated_calories.dart';
 import 'package:flutter/services.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -485,6 +486,13 @@ class _ExternalMealForm extends StatefulWidget {
 class _ExternalMealFormState extends State<_ExternalMealForm> {
   final _formKey = GlobalKey<FormState>();
   final _controllers = List.generate(6, (_) => TextEditingController());
+  bool _automaticCalories = false;
+  double? get _estimate => estimatedCalories(
+    proteinGrams: double.tryParse(_controllers[3].text.replaceAll(',', '.')),
+    carbohydrateGrams: double.tryParse(_controllers[2].text.replaceAll(',', '.')),
+    fatGrams: double.tryParse(_controllers[4].text.replaceAll(',', '.')),
+  );
+
   @override
   void dispose() {
     for (final controller in _controllers) {
@@ -497,15 +505,16 @@ class _ExternalMealFormState extends State<_ExternalMealForm> {
       double.parse(_controllers[index].text.trim().replaceAll(',', '.'));
   String? _validateNumber(String? value) {
     final number = double.tryParse((value ?? '').trim().replaceAll(',', '.'));
-    return number == null || number < 0 ? 'Informe um valor válido' : null;
+    return number == null || !number.isFinite || number < 0 ? 'Informe um valor válido' : null;
   }
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+    if (_automaticCalories && _estimate == null) return;
     Navigator.of(context).pop(
       _MealInput(
         name: _controllers[0].text.trim(),
-        calories: _number(1),
+        calories: _automaticCalories ? _estimate! : _number(1),
         carbohydrates: _number(2),
         proteins: _number(3),
         fats: _number(4),
@@ -542,13 +551,22 @@ class _ExternalMealFormState extends State<_ExternalMealForm> {
                   : null,
             ),
             const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Calcular calorias automaticamente'),
+              subtitle: const Text('Estimativa baseada nos macronutrientes.'),
+              value: _automaticCalories,
+              onChanged: (value) => setState(() => _automaticCalories = value),
+            ),
+            if (_automaticCalories)
+              Text(_estimate == null ? 'Preencha os macronutrientes.' : 'Calorias estimadas: ${_format(_estimate!)} kcal', style: Theme.of(context).textTheme.titleMedium),
             for (final field in [
               (1, 'Calorias', 'kcal'),
               (2, 'Carboidratos', 'g'),
               (3, 'Proteínas', 'g'),
               (4, 'Gorduras', 'g'),
               (5, 'Fibras', 'g'),
-            ]) ...[
+            ].where((field) => !_automaticCalories || field.$1 != 1)) ...[
               TextFormField(
                 controller: _controllers[field.$1],
                 keyboardType: const TextInputType.numberWithOptions(
@@ -561,6 +579,7 @@ class _ExternalMealFormState extends State<_ExternalMealForm> {
                   labelText: field.$2,
                   suffixText: field.$3,
                 ),
+                onChanged: (_) { if (_automaticCalories) setState(() {}); },
                 validator: _validateNumber,
               ),
               const SizedBox(height: 12),
