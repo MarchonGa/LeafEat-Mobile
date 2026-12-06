@@ -304,7 +304,7 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
                         ),
                         title: Text(meal.name),
                         subtitle: Text(
-                          '${_format(meal.calories)} kcal • ${_format(meal.carbohydrateGrams)} g carboidratos • ${_format(meal.proteinGrams)} g proteínas • ${_format(meal.fatGrams)} g gorduras',
+                          '${_format(meal.calories)} kcal • ${_format(meal.proteinGrams)} g proteínas • ${_format(meal.carbohydrateGrams)} g carboidratos • ${_format(meal.fatGrams)} g gorduras • ${_format(meal.fiberGrams)} g fibras',
                         ),
                         trailing: IconButton(
                           tooltip: 'Remover refeição',
@@ -391,7 +391,9 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
     for (final index in [1, 2, 3]) {
       _controllers[index].addListener(_recalculateCalories);
     }
-    _recalculateCalories();
+    // Preserve manually saved calorie targets when reopening the form.
+    _automaticCalories = !widget.initial.isConfigured;
+    if (_automaticCalories) _recalculateCalories();
   }
 
   @override
@@ -426,7 +428,7 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
 
   String? _requiredPositive(String? value) {
     final number = double.tryParse((value ?? '').trim().replaceAll(',', '.'));
-    return number == null || number <= 0
+    return number == null || !number.isFinite || number <= 0
         ? 'Informe um valor maior que zero.'
         : null;
   }
@@ -633,8 +635,8 @@ class _ExternalMealFormState extends State<_ExternalMealForm> {
               Text(_estimate == null ? 'Preencha os macronutrientes.' : 'Calorias estimadas: ${_format(_estimate!)} kcal', style: Theme.of(context).textTheme.titleMedium),
             for (final field in [
               (1, 'Calorias', 'kcal'),
-              (2, 'Carboidratos', 'g'),
               (3, 'Proteínas', 'g'),
+              (2, 'Carboidratos', 'g'),
               (4, 'Gorduras', 'g'),
               (5, 'Fibras', 'g'),
             ].where((field) => !_automaticCalories || field.$1 != 1)) ...[
