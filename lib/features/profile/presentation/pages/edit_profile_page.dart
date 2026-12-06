@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leafeat_mobile/core/input/account_phone_field.dart';
+import 'package:leafeat_mobile/features/map/presentation/pages/location_picker_page.dart';
 import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -20,10 +22,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _cnpj = TextEditingController();
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _street = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController();
   final _category = TextEditingController();
   final _description = TextEditingController();
 
@@ -84,10 +90,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _profile = profile;
     _name.text = profile.name;
     _email.text = profile.email;
+    _phone.text = profile.phone ?? '';
     _cnpj.text = const DocumentInputFormatter.cnpj().format(profile.cnpj ?? '');
     _zipCode.text = const DocumentInputFormatter.cep().format(profile.zipCode ?? '');
     _addressNumber.text = profile.addressNumber ?? '';
     _neighborhood.text = profile.neighborhood ?? '';
+    _street.text = profile.street ?? '';
+    _city.text = profile.city ?? '';
+    _state.text = profile.state ?? '';
     final profiles = RestaurantClassification.selectedFrom(
       profile.category,
       RestaurantClassification.dietaryProfiles,
@@ -107,6 +117,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _description.text = profile.description ?? '';
   }
 
+  Future<void> _editLocation() async {
+    final profile = _profile;
+    if (profile == null) return;
+    if (_zipCode.text.replaceAll(RegExp(r'\D'), '') != (profile.zipCode ?? '').replaceAll(RegExp(r'\D'), '') ||
+        _addressNumber.text.trim() != (profile.addressNumber ?? '') ||
+        _neighborhood.text.trim() != (profile.neighborhood ?? '') ||
+        _street.text.trim() != (profile.street ?? '') ||
+        _city.text.trim() != (profile.city ?? '') ||
+        _state.text.trim().toUpperCase() != (profile.state ?? '')) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Salve o novo endereço antes de publicar a localização.')));
+      return;
+    }
+    final updated = await Navigator.of(context).push<AccountProfile>(
+      MaterialPageRoute(builder: (_) => LocationPickerPage(profile: profile)),
+    );
+    if (mounted && updated != null) setState(() => _profile = updated);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final repository = _repository();
@@ -118,10 +146,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ? await repository.updateRestaurant({
               'businessName': _name.text.trim(),
               'email': _email.text.trim(),
+              if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'cnpj': _cnpj.text.trim(),
               'zipCode': _zipCode.text.trim(),
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
+              'street': _street.text.trim(),
+              'city': _city.text.trim(),
+              'state': _state.text.trim().toUpperCase(),
               'category': RestaurantClassification.encode(
                 dietaryProfile: _restaurantDietaryProfile,
                 cuisineTypes: _restaurantCuisineTypes,
@@ -132,6 +164,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           : await repository.updateCustomer({
               'name': _name.text.trim(),
               'email': _email.text.trim(),
+              if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'publicNameMode': _profile?.publicNameMode ?? 'FirstName',
               'publicAlias': _profile?.publicAlias,
               'showDietaryPreferences':
@@ -190,10 +223,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
     for (final controller in [
       _name,
       _email,
+      _phone,
       _cnpj,
       _zipCode,
       _addressNumber,
       _neighborhood,
+      _street,
+      _city,
+      _state,
       _category,
       _description,
     ]) {
@@ -256,6 +293,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     keyboardType: TextInputType.emailAddress,
                     helperText: 'Privado — não aparece no perfil público.',
                   ),
+                  AccountPhoneField(key: ValueKey(_profile?.phone), controller: _phone, required: false),
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.lock_outline),
@@ -304,7 +342,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       keyboardType: TextInputType.number,
                     ),
                     _field(_addressNumber, 'Número', validator: _required),
+                    _field(_street, 'Rua / logradouro', validator: _required),
                     _field(_neighborhood, 'Bairro', validator: _required),
+                    _field(_city, 'Cidade', validator: _required),
+                    _field(_state, 'UF (ex.: CE)', validator: _required),
+                    ListTile(
+                      leading: const Icon(Icons.location_on_outlined),
+                      title: const Text('Localização no mapa'),
+                      subtitle: const Text('Salve o endereço antes de definir o marcador público.'),
+                      onTap: _profile == null || _saving ? null : _editLocation,
+                    ),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(

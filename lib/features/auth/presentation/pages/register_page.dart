@@ -7,7 +7,7 @@ import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
-import 'package:phone_form_field/phone_form_field.dart';
+import 'package:leafeat_mobile/core/input/account_phone_field.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -23,12 +23,15 @@ class _RegisterPageState extends State<RegisterPage> {
   final _confirmation = TextEditingController();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = PhoneController(initialValue: PhoneNumber.parse('+55'));
+  final _phone = TextEditingController();
   final _birthDate = TextEditingController();
   final _cnpj = TextEditingController();
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _street = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController();
   final _category = TextEditingController();
   final _description = TextEditingController();
   final _otherRestrictions = TextEditingController();
@@ -64,6 +67,9 @@ class _RegisterPageState extends State<RegisterPage> {
     _zipCode.dispose();
     _addressNumber.dispose();
     _neighborhood.dispose();
+    _street.dispose();
+    _city.dispose();
+    _state.dispose();
     _category.dispose();
     _description.dispose();
     _otherRestrictions.dispose();
@@ -106,6 +112,9 @@ class _RegisterPageState extends State<RegisterPage> {
               'zipCode': _zipCode.text,
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
+              'street': _street.text.trim(),
+              'city': _city.text.trim(),
+              'state': _state.text.trim().toUpperCase(),
               'category': RestaurantClassification.encode(
                 dietaryProfile: _restaurantDietaryProfile,
                 cuisineTypes: _restaurantCuisineTypes,
@@ -134,7 +143,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  String get _phoneE164 => '+${_phone.value.countryCode}${_phone.value.nsn}';
+  String get _phoneE164 => _phone.text;
 
   List<String> get _customerRestrictions {
     final restrictions = <String>{..._allergies};
@@ -286,6 +295,7 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _basicKey,
               child: Column(
                 children: [
+                  const SizedBox(height: 12),
                   SegmentedButton<UserMode>(
                     segments: const [
                       ButtonSegment(
@@ -354,7 +364,10 @@ class _RegisterPageState extends State<RegisterPage> {
             state: _step > 1 ? StepState.complete : StepState.indexed,
             content: Form(
               key: _detailsKey,
-              child: restaurant ? _restaurantAddress() : _customerPreferences(),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: restaurant ? _restaurantAddress() : _customerPreferences(),
+              ),
             ),
           ),
           Step(
@@ -364,6 +377,7 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _securityKey,
               child: Column(
                 children: [
+                  const SizedBox(height: 16),
                   _passwordField(
                     controller: _password,
                     label: 'Senha',
@@ -535,7 +549,7 @@ class _RegisterPageState extends State<RegisterPage> {
               ? 'Informe os 8 números do CEP.'
               : null,
         ),
-        _field('Rua ou avenida', validator: _required),
+        _field('Rua ou avenida', controller: _street, validator: _required),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -556,9 +570,10 @@ class _RegisterPageState extends State<RegisterPage> {
           ],
         ),
         _field('Bairro', controller: _neighborhood, validator: _required),
-        _field('Cidade', validator: _required),
+        _field('Cidade', controller: _city, validator: _required),
         _field(
-          'Estado',
+          'Estado (UF)',
+          controller: _state,
           hint: 'CE',
           validator: (value) => value == null || value.trim().length != 2
               ? 'Use a sigla com 2 letras.'
@@ -631,38 +646,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _phoneField() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: PhoneFormField(
-        controller: _phone,
-        decoration: const InputDecoration(
-          labelText: 'Telefone',
-          hintText: '(88) 88888-8888',
-          border: OutlineInputBorder(),
-        ),
-        countrySelectorNavigator:
-            const CountrySelectorNavigator.modalBottomSheet(
-              favorites: [IsoCode.BR, IsoCode.PT, IsoCode.US],
-            ),
-        countryButtonStyle: const CountryButtonStyle(
-          showDialCode: true,
-          showFlag: true,
-          flagSize: 18,
-        ),
-        validator: PhoneValidator.compose([
-          PhoneValidator.required(context, errorText: 'Informe o telefone.'),
-          PhoneValidator.valid(
-            context,
-            errorText: 'Informe um telefone válido para o país selecionado.',
-          ),
-        ]),
-        keyboardType: TextInputType.phone,
-        shouldLimitLengthByCountry: true,
-        autofillHints: const [AutofillHints.telephoneNumber],
-      ),
-    );
-  }
+  Widget _phoneField() => AccountPhoneField(controller: _phone);
 
   Widget _field(
     String label, {

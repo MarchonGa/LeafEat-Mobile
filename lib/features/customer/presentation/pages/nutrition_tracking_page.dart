@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:leafeat_mobile/core/nutrition/estimated_calories.dart';
 import 'package:flutter/services.dart';
@@ -13,12 +15,60 @@ class NutritionTrackingPage extends StatefulWidget {
   State<NutritionTrackingPage> createState() => _NutritionTrackingPageState();
 }
 
-class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
+class _NutritionTrackingPageState extends State<NutritionTrackingPage> with WidgetsBindingObserver {
   NutritionDay _day = const NutritionDay(entries: []);
   NutritionGoals _goals = const NutritionGoals();
   bool _initialized = false;
   bool _loading = true;
   String? _error;
+  DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
+  DateTime _today = DateUtils.dateOnly(DateTime.now());
+  Timer? _dayTimer;
+  int _loadGeneration = 0;
+
+  bool get _isToday => DateUtils.isSameDay(_selectedDate, _today);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _dayTimer = Timer.periodic(const Duration(seconds: 30), (_) => _checkDay());
+  }
+
+  @override
+  void dispose() {
+    _dayTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkDay();
+  }
+
+  void _checkDay() {
+    final now = DateUtils.dateOnly(DateTime.now());
+    if (DateUtils.isSameDay(now, _today)) return;
+    final followToday = _isToday;
+    setState(() {
+      _today = now;
+      if (followToday) _selectedDate = now;
+    });
+    if (followToday) _load();
+  }
+
+  Future<void> _pickDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: _today,
+    );
+    if (date == null || !mounted) return;
+    setState(() => _selectedDate = date);
+    await _load();
+  }
 
   CustomerRepository? _repository() {
     final session = AppSessionScope.read(context);
@@ -44,10 +94,13 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
       });
       return;
     }
+    final generation = ++_loadGeneration;
+    final date = _selectedDate;
+    setState(() { _loading = true; _error = null; });
     try {
-      final day = await repository.nutritionFor(DateTime.now());
+      final day = await repository.nutritionFor(date);
       final goals = await repository.nutritionGoals();
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _day = day;
           _goals = goals;
@@ -56,7 +109,7 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
         });
       }
     } catch (error) {
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _loading = false;
           _error = error.toString();
@@ -146,6 +199,10 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
         title: const Text('Macros e calorias'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
+        actions: [
+          IconButton(tooltip: 'Escolher data', onPressed: _pickDate, icon: const Icon(Icons.calendar_month)),
+          if (!_isToday) TextButton(onPressed: () { setState(() => _selectedDate = _today); _load(); }, child: const Text('Hoje', style: TextStyle(color: AppColors.onPrimary))),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -165,7 +222,7 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Resumo de hoje',
+                          _isToday ? 'Resumo de hoje' : 'Resumo de ${MaterialLocalizations.of(context).formatCompactDate(_selectedDate)}',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                       ),
@@ -190,6 +247,15 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
                           'Seus totais são exibidos sem comparação com valores genéricos.',
                         ),
                       ),
+                    ),
+                  if ((_goals.calories != null && _day.calories > _goals.calories!) ||
+                      (_goals.proteinGrams != null && _day.proteins > _goals.proteinGrams!) ||
+                      (_goals.carbohydrateGrams != null && _day.carbohydrates > _goals.carbohydrateGrams!) ||
+                      (_goals.fatGrams != null && _day.fats > _goals.fatGrams!) ||
+                      (_goals.fiberGrams != null && _day.fibers > _goals.fiberGrams!))
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('Fique tranquilo, as metas diárias são apenas um alvo, tudo bem faltar ou passar um pouco :).'),
                     ),
                   _ProgressCard(
                     label: 'Calorias',
@@ -223,19 +289,19 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: _addExternalMeal,
+                    onPressed: _isToday ? _addExternalMeal : null,
                     icon: const Icon(Icons.add),
                     label: const Text('Adicionar refeição externa'),
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Refeições de hoje',
+                    _isToday ? 'Refeições de hoje' : 'Refeições do dia',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   if (_day.entries.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(top: 16),
-                      child: Text('Nenhuma refeição registrada hoje.'),
+                      child: Text('Nenhuma refeição registrada neste dia.'),
                     ),
                   ..._day.entries.map(
                     (meal) => Card(
@@ -247,7 +313,7 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> {
                         ),
                         title: Text(meal.name),
                         subtitle: Text(
-                          '${_format(meal.calories)} kcal • ${_format(meal.carbohydrateGrams)} g carboidratos • ${_format(meal.proteinGrams)} g proteínas • ${_format(meal.fatGrams)} g gorduras',
+                          '${_format(meal.calories)} kcal • ${_format(meal.proteinGrams)} g proteínas • ${_format(meal.carbohydrateGrams)} g carboidratos • ${_format(meal.fatGrams)} g gorduras • ${_format(meal.fiberGrams)} g fibras',
                         ),
                         trailing: IconButton(
                           tooltip: 'Remover refeição',
@@ -292,6 +358,11 @@ class _ProgressCard extends StatelessWidget {
             const SizedBox(height: 10),
             LinearProgressIndicator(
               value: (current / goal!).clamp(0, 1).toDouble(),
+              color: current > goal! ? Colors.orange.shade800 : null,
+            ),
+            if (current > goal!) Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('Acima da meta: +${_format(current - goal!)} $unit', style: TextStyle(color: Colors.orange.shade800, fontWeight: FontWeight.w600)),
             ),
           ],
         ],
@@ -329,7 +400,9 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
     for (final index in [1, 2, 3]) {
       _controllers[index].addListener(_recalculateCalories);
     }
-    _recalculateCalories();
+    // Preserve manually saved calorie targets when reopening the form.
+    _automaticCalories = !widget.initial.isConfigured;
+    if (_automaticCalories) _recalculateCalories();
   }
 
   @override
@@ -364,7 +437,7 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
 
   String? _requiredPositive(String? value) {
     final number = double.tryParse((value ?? '').trim().replaceAll(',', '.'));
-    return number == null || number <= 0
+    return number == null || !number.isFinite || number <= 0
         ? 'Informe um valor maior que zero.'
         : null;
   }
@@ -571,8 +644,8 @@ class _ExternalMealFormState extends State<_ExternalMealForm> {
               Text(_estimate == null ? 'Preencha os macronutrientes.' : 'Calorias estimadas: ${_format(_estimate!)} kcal', style: Theme.of(context).textTheme.titleMedium),
             for (final field in [
               (1, 'Calorias', 'kcal'),
-              (2, 'Carboidratos', 'g'),
               (3, 'Proteínas', 'g'),
+              (2, 'Carboidratos', 'g'),
               (4, 'Gorduras', 'g'),
               (5, 'Fibras', 'g'),
             ].where((field) => !_automaticCalories || field.$1 != 1)) ...[

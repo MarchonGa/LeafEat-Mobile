@@ -30,6 +30,11 @@ class ProfileRepository {
     return AccountProfile.fromJson(json as Map<String, dynamic>);
   }
 
+  Future<AccountProfile> updateLocation(double? latitude, double? longitude) async {
+    final json = await _api.put('/api/profile/restaurant/location', token: _token, body: {'latitude': latitude, 'longitude': longitude});
+    return AccountProfile.fromJson(json as Map<String, dynamic>);
+  }
+
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

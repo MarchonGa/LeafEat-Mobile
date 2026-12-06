@@ -9,11 +9,17 @@ class AccountProfile {
     required this.publicNameMode,
     required this.showDietaryPreferences,
     required this.publicDietaryPreferences,
+    this.phone,
+    this.latitude,
+    this.longitude,
     this.publicAlias,
     this.cnpj,
     this.zipCode,
     this.addressNumber,
     this.neighborhood,
+    this.street,
+    this.city,
+    this.state,
     this.description,
     this.category,
   });
@@ -27,10 +33,16 @@ class AccountProfile {
         (json['dietaryRestrictions'] as List<dynamic>? ?? const [])
             .map((item) => item.toString())
             .toList(),
+    phone: json['phone'] as String?,
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
     cnpj: json['cnpj'] as String?,
     zipCode: json['zipCode'] as String?,
     addressNumber: json['addressNumber'] as String?,
     neighborhood: json['neighborhood'] as String?,
+    street: json['street'] as String?,
+    city: json['city'] as String?,
+    state: json['state'] as String?,
     establishmentId: json['establishmentId'] as String?,
     description: json['description'] as String?,
     category: json['category'] as String?,
@@ -48,10 +60,16 @@ class AccountProfile {
   final String email;
   final String role;
   final List<String> dietaryRestrictions;
+  final String? phone;
+  final double? latitude;
+  final double? longitude;
   final String? cnpj;
   final String? zipCode;
   final String? addressNumber;
   final String? neighborhood;
+  final String? street;
+  final String? city;
+  final String? state;
   final String? establishmentId;
   final String? description;
   final String? category;

@@ -33,6 +33,8 @@ class AboutPage extends StatelessWidget {
         const Text('Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, e informações fornecidas pelos estabelecimentos. Os dados não substituem orientação profissional nem garantem ausência de alérgenos.'),
         const SizedBox(height: 20),
         Text('Histórico de atualizações', style: Theme.of(context).textTheme.titleLarge),
+        const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.2 — mapa e diário alimentar'),
+          subtitle: Text('Mapa OpenStreetMap, marcadores comerciais, calendário nutricional, filtros alimentares e correções cadastrais.')),
         const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.1 — melhorias de usabilidade'),
           subtitle: Text('Galeria de fotos, preferências públicas, edição e organização dos ingredientes.')),
         const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.0 — versão inicial de testes'),

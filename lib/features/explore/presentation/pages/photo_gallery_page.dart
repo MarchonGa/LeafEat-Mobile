@@ -16,15 +16,23 @@ class _Gallery extends StatefulWidget {
   State<_Gallery> createState() => _GalleryState();
 }
 
-class _GalleryState extends State<_Gallery> {
-  late int index = widget.initial;
+class _GalleryState extends State<_Gallery> with SingleTickerProviderStateMixin {
+  late int index = widget.initial.clamp(0, widget.photos.length - 1).toInt();
   late final PageController pages = PageController(initialPage: index);
   final transform = TransformationController();
   bool zoomed = false;
+  Offset tapPosition = Offset.zero;
+  late final AnimationController zoomAnimation;
+  Animation<Matrix4>? zoomTween;
   @override
   void initState() {
     super.initState();
     transform.addListener(_changed);
+    zoomAnimation = AnimationController(vsync: this, duration: const Duration(milliseconds: 240))
+      ..addListener(() {
+        final value = zoomTween?.value;
+        if (value != null) transform.value = value;
+      });
   }
 
   void _changed() {
@@ -32,8 +40,20 @@ class _GalleryState extends State<_Gallery> {
     if (next != zoomed) setState(() => zoomed = next);
   }
 
+  void _doubleTap() {
+    zoomAnimation.stop();
+    final target = zoomed ? Matrix4.identity() : Matrix4.diagonal3Values(2, 2, 1);
+    if (!zoomed) {
+      target.setTranslationRaw(-tapPosition.dx, -tapPosition.dy, 0);
+    }
+    zoomTween = Matrix4Tween(begin: transform.value.clone(), end: target)
+        .animate(CurvedAnimation(parent: zoomAnimation, curve: Curves.easeInOut));
+    zoomAnimation.forward(from: 0);
+  }
+
   @override
   void dispose() {
+    zoomAnimation.dispose();
     pages.dispose();
     transform.dispose();
     super.dispose();
@@ -52,15 +72,16 @@ class _GalleryState extends State<_Gallery> {
       physics: zoomed ? const NeverScrollableScrollPhysics() : null,
       itemCount: widget.photos.length,
       onPageChanged: (value) {
+        zoomAnimation.stop();
         transform.value = Matrix4.identity();
         setState(() => index = value);
       },
       itemBuilder: (context, i) => GestureDetector(
-        onDoubleTap: i != index ? null : () {
-          transform.value = zoomed ? Matrix4.identity() : Matrix4.diagonal3Values(2, 2, 1);
-        },
+        onDoubleTapDown: i != index ? null : (details) => tapPosition = details.localPosition,
+        onDoubleTap: i != index ? null : _doubleTap,
         child: InteractiveViewer(
           transformationController: i == index ? transform : null,
+          onInteractionStart: (_) => zoomAnimation.stop(),
           minScale: 1,
           maxScale: 4,
           child: Center(child: Image.network(

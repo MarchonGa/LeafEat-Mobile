@@ -96,7 +96,7 @@ class CustomerRepository {
     final value =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     final json = await _api.get(
-      '/api/customer/nutrition?date=$value',
+      '/api/customer/nutrition?date=$value&utcOffsetMinutes=${date.timeZoneOffset.inMinutes}',
       token: _token,
     );
     return NutritionDay.fromJson(json as Map<String, dynamic>);
