@@ -9,7 +9,8 @@ class BrazilianPhoneFormatter extends TextInputFormatter {
     if (raw.isEmpty) return '';
     if (raw.length <= 2) return '($raw';
     final local = raw.substring(2);
-    final split = local.startsWith('9') ? 5 : 4;
+    // Use the number of digits, not the first digit, to choose the mask.
+    final split = local.length > 8 ? 5 : 4;
     return '(${raw.substring(0, 2)}) ${local.length <= split ? local : '${local.substring(0, split)}-${local.substring(split)}'}';
   }
 
