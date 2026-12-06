@@ -20,6 +20,8 @@ class _MapPageState extends State<MapPage> {
   bool _initialized = false;
   bool _loading = true;
   bool _locating = false;
+  bool _mapReady = false;
+  bool _initialFitDone = false;
   String? _error;
   String _query = '';
   LatLng? _location;
@@ -49,11 +51,38 @@ class _MapPageState extends State<MapPage> {
       final items = await EstablishmentsRepository(session.apiClient).listSummaries();
       if (!mounted) return;
       setState(() => _items = items);
+      _initialFit();
     } catch (_) {
       if (mounted) setState(() => _error = 'Não foi possível carregar os estabelecimentos.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  List<Establishment> get _matches => _items.where((item) =>
+      '${item.name} ${item.category} ${item.address}'.toLowerCase().contains(_query.toLowerCase())).toList();
+
+  bool _hasPoint(Establishment item) => item.latitude != null && item.longitude != null;
+
+  void _fitResults() {
+    if (!_mapReady) return;
+    final points = _matches.where(_hasPoint)
+        .map((item) => LatLng(item.latitude!, item.longitude!)).toSet().toList();
+    if (points.isEmpty) return;
+    if (points.length == 1) {
+      _map.move(points.first, 16);
+    } else {
+      _map.fitCamera(CameraFit.bounds(bounds: LatLngBounds.fromPoints(points),
+          padding: const EdgeInsets.all(64), maxZoom: 16));
+    }
+  }
+
+  void _initialFit() {
+    if (!_mapReady || _initialFitDone || !_matches.any(_hasPoint)) return;
+    _initialFitDone = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _location == null) _fitResults();
+    });
   }
 
   Future<void> _locate() async {
@@ -91,8 +120,18 @@ class _MapPageState extends State<MapPage> {
       child: ListView(shrinkWrap: true, children: [
         for (final item in items) ListTile(
           title: Text(item.name),
-          subtitle: Text(item.address),
-          trailing: const Icon(Icons.chevron_right),
+          subtitle: Text(_hasPoint(item) ? item.address : '${item.address}\nLocalização no mapa pendente'),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (_hasPoint(item)) IconButton(
+              tooltip: 'Localizar no mapa',
+              icon: const Icon(Icons.location_on),
+              onPressed: () {
+                Navigator.pop(context);
+                if (_mapReady) _map.move(LatLng(item.latitude!, item.longitude!), 17);
+              },
+            ),
+            const Icon(Icons.chevron_right),
+          ]),
           onTap: () {
             Navigator.pop(context);
             _openDetail(item);
@@ -104,8 +143,8 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
-    final markers = _items.where((item) => item.latitude != null && item.longitude != null &&
-      '${item.name} ${item.category} ${item.address}'.toLowerCase().contains(_query.toLowerCase())).toList();
+    final matches = _matches;
+    final markers = matches.where(_hasPoint).toList();
     final groups = <(double, double), List<Establishment>>{};
     for (final item in markers) {
       groups.putIfAbsent((item.latitude!, item.longitude!), () => []).add(item);
@@ -117,13 +156,15 @@ class _MapPageState extends State<MapPage> {
       body: Column(children: [
         Padding(padding: const EdgeInsets.all(12), child: TextField(
           decoration: const InputDecoration(labelText: 'Buscar restaurantes', prefixIcon: Icon(Icons.search), border: OutlineInputBorder()),
+          textInputAction: TextInputAction.search,
           onChanged: (value) => setState(() => _query = value.trim()),
+          onSubmitted: (_) => _fitResults(),
         )),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Text(_error!),
-        if (!_loading && _error == null) Padding(padding: const EdgeInsets.all(8), child: Text(markers.isEmpty ? 'Nenhum estabelecimento com localização publicada nesta busca.' : '${markers.length} estabelecimento(s) no mapa')),
+        if (!_loading && _error == null) Padding(padding: const EdgeInsets.all(8), child: Text(matches.isEmpty ? 'Nenhum restaurante encontrado.' : '${matches.length} restaurante(s) encontrado(s) · ${markers.length} no mapa${matches.length > markers.length ? ' · ${matches.length - markers.length} sem localização' : ''}')),
         Expanded(child: Stack(children: [
-          FlutterMap(mapController: _map, options: const MapOptions(initialCenter: initialMapCenter, initialZoom: 4, maxZoom: 19), children: [
+          FlutterMap(mapController: _map, options: MapOptions(initialCenter: initialMapCenter, initialZoom: 4, maxZoom: 19, onMapReady: () { _mapReady = true; _initialFit(); }), children: [
             osmTiles(),
             MarkerLayer(markers: [
               for (final entry in groups.entries) Marker(
@@ -144,7 +185,8 @@ class _MapPageState extends State<MapPage> {
           ]),
           Positioned(right: 12, top: 12, child: Column(children: [
             FloatingActionButton.small(heroTag: 'map-location', tooltip: 'Minha localização', onPressed: _locating ? null : _locate, child: const Icon(Icons.my_location)),
-            if (markers.isNotEmpty) FloatingActionButton.small(heroTag: 'map-restaurants', tooltip: 'Listar restaurantes no mapa', onPressed: () => _open(markers), child: const Icon(Icons.list)),
+            if (matches.isNotEmpty) FloatingActionButton.small(heroTag: 'map-restaurants', tooltip: 'Listar restaurantes encontrados', onPressed: () => _open(matches), child: const Icon(Icons.list)),
+            if (markers.isNotEmpty) FloatingActionButton.small(heroTag: 'map-fit', tooltip: 'Enquadrar restaurantes no mapa', onPressed: _fitResults, child: const Icon(Icons.fit_screen)),
           ])),
         ])),
       ]),
