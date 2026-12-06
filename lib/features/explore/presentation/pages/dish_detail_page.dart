@@ -599,7 +599,7 @@ class _NutritionTile extends StatelessWidget {
       title: Text(label),
       trailing: Text(
         value,
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
     );
   }
