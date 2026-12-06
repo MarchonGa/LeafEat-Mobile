@@ -128,11 +128,13 @@ class _MapPageState extends State<MapPage> {
             MarkerLayer(markers: [
               for (final entry in groups.entries) Marker(
                 point: LatLng(entry.key.$1, entry.key.$2), width: 48, height: 48,
+                alignment: entry.value.length == 1 ? Alignment.topCenter : Alignment.center,
                 child: IconButton(
                   tooltip: entry.value.length == 1 ? entry.value.first.name : '${entry.value.length} restaurantes neste ponto',
                   onPressed: () => _open(entry.value),
+                  padding: EdgeInsets.zero,
                   icon: entry.value.length == 1
-                    ? const Icon(Icons.location_pin, size: 36, color: AppColors.primary)
+                    ? const Icon(Icons.location_pin, size: 48, color: AppColors.primary)
                     : CircleAvatar(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary, child: Text('${entry.value.length}')),
                 ),
               ),

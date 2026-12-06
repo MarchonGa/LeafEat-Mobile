@@ -134,7 +134,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       TextButton(onPressed: () => launchUrl(Uri.parse('https://www.geoapify.com/')), child: const Text('Busca de endereço: Powered by Geoapify')),
       Expanded(child: FlutterMap(mapController: _map, options: MapOptions(initialCenter: _point ?? initialMapCenter, initialZoom: _point == null ? 4 : 17, maxZoom: 19, onTap: (_, point) => setState(() => _point = point)), children: [
         osmTiles(),
-        if (_point != null) MarkerLayer(markers: [Marker(point: _point!, width: 48, height: 48, child: const Icon(Icons.location_pin, color: Colors.red, size: 48))]),
+        if (_point != null) MarkerLayer(markers: [Marker(point: _point!, width: 48, height: 48, alignment: Alignment.topCenter, child: const Icon(Icons.location_pin, color: Colors.red, size: 48))]),
         osmAttribution(),
       ])),
       SafeArea(minimum: const EdgeInsets.all(12), child: FilledButton(onPressed: _point == null || _busy ? null : () => _save(_point), child: const Text('Salvar marcador público'))),
