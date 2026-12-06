@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
@@ -82,8 +84,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _profile = profile;
     _name.text = profile.name;
     _email.text = profile.email;
-    _cnpj.text = profile.cnpj ?? '';
-    _zipCode.text = profile.zipCode ?? '';
+    _cnpj.text = const DocumentInputFormatter.cnpj().format(profile.cnpj ?? '');
+    _zipCode.text = const DocumentInputFormatter.cep().format(profile.zipCode ?? '');
     _addressNumber.text = profile.addressNumber ?? '';
     _neighborhood.text = profile.neighborhood ?? '';
     final profiles = RestaurantClassification.selectedFrom(
@@ -278,12 +280,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       _cnpj,
                       'CNPJ público',
                       validator: (value) => _digits(value, 14, 'O CNPJ'),
+                      inputFormatters: const [DocumentInputFormatter.cnpj()],
                       keyboardType: TextInputType.number,
                     ),
                     _field(
                       _zipCode,
                       'CEP',
                       validator: (value) => _digits(value, 8, 'O CEP'),
+                      inputFormatters: const [DocumentInputFormatter.cep()],
                       keyboardType: TextInputType.number,
                     ),
                     _field(_addressNumber, 'Número', validator: _required),
@@ -381,6 +385,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     TextInputType? keyboardType,
     int maxLines = 1,
     String? helperText,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -388,6 +393,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         controller: controller,
         validator: validator,
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         maxLines: maxLines,
         decoration: InputDecoration(
           labelText: label,
