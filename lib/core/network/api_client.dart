@@ -31,6 +31,7 @@ class ApiClient {
         headers: _headers(token: token),
         body: jsonEncode(body),
       ),
+      isWrite: true,
     );
     return _decode(response);
   }
@@ -42,6 +43,7 @@ class ApiClient {
         headers: _headers(token: token),
         body: jsonEncode(body),
       ),
+      isWrite: true,
     );
     return _decode(response);
   }
@@ -52,6 +54,7 @@ class ApiClient {
         Uri.parse('$baseUrl$path'),
         headers: _headers(token: token),
       ),
+      isWrite: true,
     );
     return _decode(response);
   }
@@ -89,17 +92,17 @@ class ApiClient {
     if (token != null) 'Authorization': 'Bearer $token',
   };
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(Future<http.Response> Function() request, {bool isWrite = false}) async {
     try {
       return await request().timeout(const Duration(seconds: 12));
     } on TimeoutException {
-      throw const ApiException(
-        'O serviço demorou a responder. Verifique sua conexão e tente novamente.',
-      );
+      throw ApiException(isWrite
+        ? 'O serviço demorou a responder. Confira se a alteração foi salva antes de tentar novamente.'
+        : 'O serviço demorou a responder. Tente novamente em instantes.');
     } on http.ClientException {
-      throw const ApiException(
-        'Não foi possível conectar. Verifique o Wi-Fi ou os dados móveis e tente novamente.',
-      );
+      throw ApiException(isWrite
+        ? 'A conexão foi interrompida. Confira se a alteração foi salva antes de tentar novamente.'
+        : 'Não foi possível conectar. Verifique o Wi-Fi ou os dados móveis e tente novamente.');
     }
   }
 
@@ -115,7 +118,9 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) return data;
 
     var message = 'A operação não pôde ser concluída.';
-    if (response.statusCode >= 500) {
+    if (response.statusCode == 429) {
+      message = 'Muitas solicitações. Aguarde alguns minutos antes de tentar novamente.';
+    } else if (response.statusCode >= 500) {
       message = 'O serviço está temporariamente indisponível. Tente novamente em instantes.';
     } else if (data is Map<String, dynamic>) {
       message =
