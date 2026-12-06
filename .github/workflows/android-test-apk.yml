@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/nutrition-dish-search
+      - fix/homologation-1.0.2
     paths:
       - '.github/workflows/android-test-apk.yml'
       - 'lib/**'
