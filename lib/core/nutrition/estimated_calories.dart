@@ -8,6 +8,6 @@ double? estimatedCalories({
   if (values.any((value) => value == null || !value.isFinite || value < 0)) {
     return null;
   }
-  final result = 4 * proteinGrams! + 4 * carbohydrateGrams! + 9 * fatGrams!;
+  final result = 4.0 * proteinGrams! + 4.0 * carbohydrateGrams! + 9.0 * fatGrams!;
   return result.isFinite ? result : null;
 }
