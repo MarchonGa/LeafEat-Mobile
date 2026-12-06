@@ -347,9 +347,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     _field(_city, 'Cidade', validator: _required),
                     _field(_state, 'UF (ex.: CE)', validator: _required),
                     ListTile(
-                      leading: const Icon(Icons.location_on_outlined),
+                      leading: Icon(_profile?.latitude != null && _profile?.longitude != null
+                          ? Icons.location_on : Icons.location_off_outlined),
                       title: const Text('Localização no mapa'),
-                      subtitle: const Text('Salve o endereço antes de definir o marcador público.'),
+                      subtitle: Text(_profile?.latitude != null && _profile?.longitude != null
+                          ? 'Localização publicada. Toque para conferir ou alterar.'
+                          : 'Localização pendente. Salve o endereço e toque aqui para publicar o marcador.'),
+                      trailing: const Icon(Icons.chevron_right),
                       onTap: _profile == null || _saving ? null : _editLocation,
                     ),
                     const Align(
