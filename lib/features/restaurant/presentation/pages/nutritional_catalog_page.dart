@@ -387,6 +387,9 @@ String _format(double? value) {
   final text = value.toStringAsFixed(2);
   return text
       .replaceFirst(RegExp(r'\.00$'), '')
-      .replaceFirst(RegExp(r'(\.[0-9])0$'), r'$1')
+      .replaceFirstMapped(RegExp(r'(\.[0-9])0
+      .replaceAll('.', ',');
+}
+), (match) => match.group(1)!)
       .replaceAll('.', ',');
 }
