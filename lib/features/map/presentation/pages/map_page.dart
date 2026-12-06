@@ -70,22 +70,46 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  void _open(Establishment item) {
-    showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(child: ListTile(
-      title: Text(item.name),
-      subtitle: Text(item.address),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {
-        Navigator.pop(context);
-        Navigator.of(this.context).push(MaterialPageRoute<void>(builder: (_) => EstablishmentDetailPage(establishment: item)));
-      },
-    )));
+  Future<void> _openDetail(Establishment item) async {
+    final session = AppSessionScope.maybeRead(context);
+    if (session == null) return;
+    try {
+      final detail = await EstablishmentsRepository(session.apiClient).detail(item.id);
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => EstablishmentDetailPage(establishment: detail),
+      ));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o restaurante. Tente novamente.')),
+      );
+    }
+  }
+
+  void _open(List<Establishment> items) {
+    showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
+      child: ListView(shrinkWrap: true, children: [
+        for (final item in items) ListTile(
+          title: Text(item.name),
+          subtitle: Text(item.address),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () {
+            Navigator.pop(context);
+            _openDetail(item);
+          },
+        ),
+      ]),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final markers = _items.where((item) => item.latitude != null && item.longitude != null &&
       '${item.name} ${item.category} ${item.address}'.toLowerCase().contains(_query.toLowerCase())).toList();
+    final groups = <(double, double), List<Establishment>>{};
+    for (final item in markers) {
+      groups.putIfAbsent((item.latitude!, item.longitude!), () => []).add(item);
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Mapa'), backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary, actions: [
         IconButton(tooltip: 'Atualizar estabelecimentos', onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
@@ -102,14 +126,23 @@ class _MapPageState extends State<MapPage> {
           FlutterMap(mapController: _map, options: const MapOptions(initialCenter: initialMapCenter, initialZoom: 4, maxZoom: 19), children: [
             osmTiles(),
             MarkerLayer(markers: [
-              for (final item in markers) Marker(point: LatLng(item.latitude!, item.longitude!), width: 48, height: 48, child: IconButton(tooltip: item.name, onPressed: () => _open(item), icon: const Icon(Icons.location_pin, size: 36, color: AppColors.primary))),
+              for (final entry in groups.entries) Marker(
+                point: LatLng(entry.key.$1, entry.key.$2), width: 48, height: 48,
+                child: IconButton(
+                  tooltip: entry.value.length == 1 ? entry.value.first.name : '${entry.value.length} restaurantes neste ponto',
+                  onPressed: () => _open(entry.value),
+                  icon: entry.value.length == 1
+                    ? const Icon(Icons.location_pin, size: 36, color: AppColors.primary)
+                    : CircleAvatar(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary, child: Text('${entry.value.length}')),
+                ),
+              ),
               if (_location != null) Marker(point: _location!, child: const Icon(Icons.my_location, color: Colors.blue)),
             ]),
             osmAttribution(),
           ]),
           Positioned(right: 12, top: 12, child: Column(children: [
             FloatingActionButton.small(heroTag: 'map-location', tooltip: 'Minha localização', onPressed: _locating ? null : _locate, child: const Icon(Icons.my_location)),
-            if (markers.isNotEmpty) FloatingActionButton.small(heroTag: 'map-restaurants', tooltip: 'Ver primeiro restaurante', onPressed: () => _map.move(LatLng(markers.first.latitude!, markers.first.longitude!), 15), child: const Icon(Icons.restaurant)),
+            if (markers.isNotEmpty) FloatingActionButton.small(heroTag: 'map-restaurants', tooltip: 'Listar restaurantes no mapa', onPressed: () => _open(markers), child: const Icon(Icons.list)),
           ])),
         ])),
       ]),
