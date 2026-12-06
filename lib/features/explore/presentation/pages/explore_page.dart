@@ -1006,14 +1006,16 @@ class _ResultCardState extends State<_ResultCard> {
                         label: 'Calorias',
                         value: '${dish.calories} kcal',
                         exact: dish.calories == target.calories,
-                        above: dish.calories > target.calories!,
+                        difference: (dish.calories - target.calories!).toDouble(),
+                        unit: 'kcal',
                       ),
                     if (target.proteinGrams != null)
                       _NutrientChip(
                         label: 'Proteínas',
                         value: '${_formatNumber(dish.proteinGrams)} g',
                         exact: _same(dish.proteinGrams, target.proteinGrams!),
-                        above: dish.proteinGrams > target.proteinGrams!,
+                        difference: (dish.proteinGrams - target.proteinGrams!).toDouble(),
+                        unit: 'g',
                       ),
                     if (target.carbohydrateGrams != null)
                       _NutrientChip(
@@ -1023,14 +1025,16 @@ class _ResultCardState extends State<_ResultCard> {
                           dish.carbohydrateGrams,
                           target.carbohydrateGrams!,
                         ),
-                        above: dish.carbohydrateGrams > target.carbohydrateGrams!,
+                        difference: (dish.carbohydrateGrams - target.carbohydrateGrams!).toDouble(),
+                        unit: 'g',
                       ),
                     if (target.fatGrams != null)
                       _NutrientChip(
                         label: 'Lipídios',
                         value: '${_formatNumber(dish.fatGrams)} g',
                         exact: _same(dish.fatGrams, target.fatGrams!),
-                        above: dish.fatGrams > target.fatGrams!,
+                        difference: (dish.fatGrams - target.fatGrams!).toDouble(),
+                        unit: 'g',
                       ),
                   ],
                 ),
@@ -1219,20 +1223,23 @@ class _NutrientChip extends StatelessWidget {
     required this.label,
     required this.value,
     required this.exact,
-    required this.above,
+    required this.difference,
+    required this.unit,
   });
 
   final String label;
   final String value;
   final bool exact;
-  final bool above;
+  final double difference;
+  final String unit;
+  bool get above => difference > 0;
 
   @override
   Widget build(BuildContext context) {
     final color = exact ? Colors.green.shade700 : null;
     return Chip(
       avatar: Icon(exact ? Icons.check : above ? Icons.arrow_upward : Icons.arrow_downward, size: 17, color: color),
-      label: Text('$label: $value${exact ? "" : above ? " (acima)" : " (abaixo)"}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      label: Text('$label: $value${exact ? "" : " (${above ? '+' : '−'}${difference.abs().toStringAsFixed(unit == 'kcal' ? 0 : 1).replaceAll('.', ',')} $unit)"}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       side: exact ? BorderSide(color: color!) : null,
     );
   }
