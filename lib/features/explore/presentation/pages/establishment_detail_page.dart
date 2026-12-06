@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'photo_gallery_page.dart';
 import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
@@ -322,7 +323,7 @@ class _DishCard extends StatelessWidget {
             ? const CircleAvatar(child: Icon(Icons.lunch_dining))
             : ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
+                child: GestureDetector(onTap: () => openDishGallery(context, dish.images, dish.images.indexOf(dish.coverImage!)), child: Image.network(
                   dish.coverImage!.url,
                   width: 56,
                   height: 56,
@@ -330,7 +331,7 @@ class _DishCard extends StatelessWidget {
                   errorBuilder: (_, _, _) => const CircleAvatar(
                     child: Icon(Icons.broken_image_outlined),
                   ),
-                ),
+                )),
               ),
         title: Text(
           dish.name,
