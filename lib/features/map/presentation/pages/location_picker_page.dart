@@ -43,8 +43,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   Future<void> _searchAddress() async {
     final profile = widget.profile;
     final controller = TextEditingController(text: [
+      if (profile.street != null) profile.street!,
       if (profile.addressNumber != null) profile.addressNumber!,
       if (profile.neighborhood != null) profile.neighborhood!,
+      if (profile.city != null) profile.city!,
+      if (profile.state != null) profile.state!,
       if (profile.zipCode != null) 'CEP ${profile.zipCode}',
       'Brasil',
     ].join(', '));

@@ -29,6 +29,9 @@ class _RegisterPageState extends State<RegisterPage> {
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _street = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController();
   final _category = TextEditingController();
   final _description = TextEditingController();
   final _otherRestrictions = TextEditingController();
@@ -64,6 +67,9 @@ class _RegisterPageState extends State<RegisterPage> {
     _zipCode.dispose();
     _addressNumber.dispose();
     _neighborhood.dispose();
+    _street.dispose();
+    _city.dispose();
+    _state.dispose();
     _category.dispose();
     _description.dispose();
     _otherRestrictions.dispose();
@@ -106,6 +112,9 @@ class _RegisterPageState extends State<RegisterPage> {
               'zipCode': _zipCode.text,
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
+              'street': _street.text.trim(),
+              'city': _city.text.trim(),
+              'state': _state.text.trim().toUpperCase(),
               'category': RestaurantClassification.encode(
                 dietaryProfile: _restaurantDietaryProfile,
                 cuisineTypes: _restaurantCuisineTypes,
@@ -555,7 +564,10 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
           ],
         ),
+        _field('Rua / logradouro', controller: _street, validator: _required),
         _field('Bairro', controller: _neighborhood, validator: _required),
+        _field('Cidade', controller: _city, validator: _required),
+        _field('UF (ex.: CE)', controller: _state, validator: _required),
         _field('Cidade', validator: _required),
         _field(
           'Estado',

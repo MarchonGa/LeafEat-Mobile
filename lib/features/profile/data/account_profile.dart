@@ -17,6 +17,9 @@ class AccountProfile {
     this.zipCode,
     this.addressNumber,
     this.neighborhood,
+    this.street,
+    this.city,
+    this.state,
     this.description,
     this.category,
   });
@@ -37,6 +40,9 @@ class AccountProfile {
     zipCode: json['zipCode'] as String?,
     addressNumber: json['addressNumber'] as String?,
     neighborhood: json['neighborhood'] as String?,
+    street: json['street'] as String?,
+    city: json['city'] as String?,
+    state: json['state'] as String?,
     establishmentId: json['establishmentId'] as String?,
     description: json['description'] as String?,
     category: json['category'] as String?,
@@ -61,6 +67,9 @@ class AccountProfile {
   final String? zipCode;
   final String? addressNumber;
   final String? neighborhood;
+  final String? street;
+  final String? city;
+  final String? state;
   final String? establishmentId;
   final String? description;
   final String? category;

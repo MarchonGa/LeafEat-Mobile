@@ -27,6 +27,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _street = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController();
   final _category = TextEditingController();
   final _description = TextEditingController();
 
@@ -92,6 +95,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _zipCode.text = const DocumentInputFormatter.cep().format(profile.zipCode ?? '');
     _addressNumber.text = profile.addressNumber ?? '';
     _neighborhood.text = profile.neighborhood ?? '';
+    _street.text = profile.street ?? '';
+    _city.text = profile.city ?? '';
+    _state.text = profile.state ?? '';
     final profiles = RestaurantClassification.selectedFrom(
       profile.category,
       RestaurantClassification.dietaryProfiles,
@@ -116,7 +122,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (profile == null) return;
     if (_zipCode.text.replaceAll(RegExp(r'\D'), '') != (profile.zipCode ?? '').replaceAll(RegExp(r'\D'), '') ||
         _addressNumber.text.trim() != (profile.addressNumber ?? '') ||
-        _neighborhood.text.trim() != (profile.neighborhood ?? '')) {
+        _neighborhood.text.trim() != (profile.neighborhood ?? '') ||
+        _street.text.trim() != (profile.street ?? '') ||
+        _city.text.trim() != (profile.city ?? '') ||
+        _state.text.trim().toUpperCase() != (profile.state ?? '')) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Salve o novo endereço antes de publicar a localização.')));
       return;
     }
@@ -142,6 +151,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
               'zipCode': _zipCode.text.trim(),
               'addressNumber': _addressNumber.text.trim(),
               'neighborhood': _neighborhood.text.trim(),
+              'street': _street.text.trim(),
+              'city': _city.text.trim(),
+              'state': _state.text.trim().toUpperCase(),
               'category': RestaurantClassification.encode(
                 dietaryProfile: _restaurantDietaryProfile,
                 cuisineTypes: _restaurantCuisineTypes,
@@ -216,6 +228,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
       _zipCode,
       _addressNumber,
       _neighborhood,
+      _street,
+      _city,
+      _state,
       _category,
       _description,
     ]) {
@@ -327,7 +342,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       keyboardType: TextInputType.number,
                     ),
                     _field(_addressNumber, 'Número', validator: _required),
+                    _field(_street, 'Rua / logradouro', validator: _required),
                     _field(_neighborhood, 'Bairro', validator: _required),
+                    _field(_city, 'Cidade', validator: _required),
+                    _field(_state, 'UF (ex.: CE)', validator: _required),
                     ListTile(
                       leading: const Icon(Icons.location_on_outlined),
                       title: const Text('Localização no mapa'),
