@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/estimated_calories.dart';
 import 'package:flutter/services.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -34,6 +35,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   String _mode = 'Taco';
   bool _saving = false;
+  bool _autoCalories = false;
 
   bool get _isLabel => _mode == 'Label';
 
@@ -119,6 +121,14 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
   double? _number(TextEditingController controller) =>
       double.tryParse(controller.text.replaceAll(',', '.'));
 
+  double? get _labelEnergy => _autoCalories
+      ? estimatedCalories(
+          proteinGrams: _number(_protein),
+          carbohydrateGrams: _number(_carbohydrate),
+          fatGrams: _number(_fat),
+        )
+      : _number(_energy);
+
   double get _rawWeight =>
       _ingredients.fold<double>(0, (total, item) => total + item.quantityGrams) +
       _composition.fold<double>(0, (total, item) => total + item.quantityGrams);
@@ -157,7 +167,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
     if (serving == null || serving <= 0) return null;
     return _scale(
       Nutrients(
-        energyKcal: _number(_energy),
+        energyKcal: _labelEnergy,
         proteinGrams: _number(_protein),
         carbohydrateGrams: _number(_carbohydrate),
         fatGrams: _number(_fat),
@@ -348,6 +358,12 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_isLabel && _labelEnergy == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Informe valores válidos para calcular as calorias.')),
+      );
+      return;
+    }
     if (!_isLabel && _ingredients.isEmpty && _composition.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Adicione pelo menos um ingrediente.')),
@@ -367,7 +383,7 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       final manualNutrition = _isLabel
           ? <String, dynamic>{
               'referenceServingGrams': _number(_referenceServing),
-              'energyKcal': _number(_energy),
+              'energyKcal': _labelEnergy,
               'proteinGrams': _number(_protein),
               'carbohydrateGrams': _number(_carbohydrate),
               'fatGrams': _number(_fat),
@@ -528,12 +544,30 @@ class _RecipeFormPageState extends State<RecipeFormPage> {
       suffix: 'g',
       validator: _positiveNumber,
     ),
-    _numberField(
-      _energy,
-      'Calorias na porção',
-      suffix: 'kcal',
-      validator: _requiredNumber,
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Calcular calorias automaticamente'),
+      subtitle: const Text('Estimativa: 4 kcal/g de proteína e carboidrato; 9 kcal/g de gordura.'),
+      value: _autoCalories,
+      onChanged: _saving ? null : (value) => setState(() => _autoCalories = value),
     ),
+    if (_autoCalories)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          _labelEnergy == null
+              ? 'Preencha os três macronutrientes.'
+              : 'Calorias estimadas: ${_format(_labelEnergy)} kcal',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      )
+    else
+      _numberField(
+        _energy,
+        'Calorias na porção',
+        suffix: 'kcal',
+        validator: _requiredNumber,
+      ),
     _numberField(
       _protein,
       'Proteínas na porção',
