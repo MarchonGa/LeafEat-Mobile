@@ -80,6 +80,7 @@ class RecipeRepository {
     required String calculationMode,
     required double finalWeightGrams,
     required List<NutritionalFoodSelection> ingredients,
+    List<DishRecipeSelection> compositionComponents = const [],
     Map<String, dynamic>? manualNutrition,
   }) async {
     final data = await _apiClient.post(
@@ -92,6 +93,7 @@ class RecipeRepository {
         'finalWeightGrams': finalWeightGrams,
         'ingredients': ingredients.map((item) => item.toRequestJson()).toList(),
         'manualNutrition': manualNutrition,
+        'compositionComponents': compositionComponents.map((item) => item.toRequestJson()).toList(),
       },
     );
     return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
@@ -105,6 +107,7 @@ class RecipeRepository {
     required String calculationMode,
     required double finalWeightGrams,
     required List<NutritionalFoodSelection> ingredients,
+    List<DishRecipeSelection> compositionComponents = const [],
     Map<String, dynamic>? manualNutrition,
   }) async {
     final data = await _apiClient.put(
@@ -117,6 +120,7 @@ class RecipeRepository {
         'finalWeightGrams': finalWeightGrams,
         'ingredients': ingredients.map((item) => item.toRequestJson()).toList(),
         'manualNutrition': manualNutrition,
+        'compositionComponents': compositionComponents.map((item) => item.toRequestJson()).toList(),
       },
     );
     return RestaurantRecipe.fromJson(data as Map<String, dynamic>);
