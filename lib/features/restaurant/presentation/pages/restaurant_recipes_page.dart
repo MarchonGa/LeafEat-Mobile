@@ -367,8 +367,26 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
     Navigator.of(context).pop(DishRecipeSelection.fromRecipe(recipe, quantity));
   }
 
-  void _showDetails(RestaurantRecipe recipe) {
-    showModalBottomSheet<void>(
+  Future<void> _editRecipe(RestaurantRecipe recipe) async {
+    final updated = await Navigator.of(context).push<RestaurantRecipe>(
+      MaterialPageRoute(builder: (_) => RecipeFormPage(recipe: recipe)),
+    );
+    if (updated == null || !mounted) return;
+    setState(() {
+      final index = _entries.indexWhere(
+        (entry) => entry.isRecipe && entry.id == updated.id,
+      );
+      if (index >= 0) {
+        _entries[index] = RecipeOrganizerEntry.fromRecipe(updated);
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Item “${updated.name}” atualizado.')),
+    );
+  }
+
+  Future<void> _showDetails(RestaurantRecipe recipe) async {
+    final edit = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -434,6 +452,12 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).pop(true),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Editar item'),
+              ),
               if (!recipe.isLabel) ...[
                 const Divider(height: 28),
                 Text(
@@ -454,6 +478,7 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
         ),
       ),
     );
+    if (edit == true && mounted) await _editRecipe(recipe);
   }
 
   Widget _barTile(RecipeOrganizerEntry entry, {int? index}) {
