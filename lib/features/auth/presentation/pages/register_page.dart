@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:flutter/services.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/input/date_input_formatter.dart';
@@ -48,14 +49,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final Set<String> _allergies = {};
   bool _submitting = false;
 
-  static const _commonAllergies = [
-    'Camarão',
-    'Amendoim',
-    'Castanhas',
-    'Glúten',
-    'Leite',
-    'Ovo',
-  ];
+  static final _commonAllergies = dietaryLabels;
 
   @override
   void dispose() {
