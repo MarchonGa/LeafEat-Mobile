@@ -117,6 +117,14 @@ class _PublicProfileSettingsPageState extends State<PublicProfileSettingsPage> {
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,
     ),
+    bottomNavigationBar: _loading || _profile == null ? null : SafeArea(
+      minimum: const EdgeInsets.all(16),
+      child: FilledButton.icon(
+        onPressed: _saving ? null : _save,
+        icon: const Icon(Icons.save_outlined),
+        label: Text(_saving ? 'Salvando...' : 'Salvar alterações'),
+      ),
+    ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : ListView(
@@ -191,12 +199,19 @@ class _PublicProfileSettingsPageState extends State<PublicProfileSettingsPage> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Mostrar preferências alimentares'),
                 subtitle: const Text(
-                  'Nada será publicado sem sua autorização.',
+                  'Ao ativar, todas serão selecionadas. Desmarque as que deseja manter privadas e salve.',
                 ),
                 value: _showPreferences,
-                onChanged: _saving
+                onChanged: _saving || _profile == null
                     ? null
-                    : (value) => setState(() => _showPreferences = value),
+                    : (value) => setState(() {
+                        _showPreferences = value;
+                        if (value) {
+                          _publicPreferences
+                            ..clear()
+                            ..addAll(_profile!.dietaryRestrictions);
+                        }
+                      }),
               ),
               if (_showPreferences)
                 if ((_profile?.dietaryRestrictions ?? []).isEmpty)
@@ -209,7 +224,16 @@ class _PublicProfileSettingsPageState extends State<PublicProfileSettingsPage> {
                       ),
                     ),
                   )
-                else
+                else ...[
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Selecionar todas'),
+                    value: _profile!.dietaryRestrictions.every(_publicPreferences.contains),
+                    onChanged: _saving ? null : (value) => setState(() {
+                      _publicPreferences.clear();
+                      if (value == true) _publicPreferences.addAll(_profile!.dietaryRestrictions);
+                    }),
+                  ),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -230,12 +254,7 @@ class _PublicProfileSettingsPageState extends State<PublicProfileSettingsPage> {
                         ),
                     ],
                   ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: const Icon(Icons.save_outlined),
-                label: Text(_saving ? 'Salvando...' : 'Salvar'),
-              ),
+                ],
             ],
           ),
   );
