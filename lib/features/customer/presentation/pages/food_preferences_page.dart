@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/customer/data/customer_repository.dart';
@@ -12,13 +13,7 @@ class FoodPreferencesPage extends StatefulWidget {
 }
 
 class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
-  static const _suggestions = [
-    'Camarão',
-    'Amendoim',
-    'Glúten',
-    'Alimentos vermelhos',
-    'Alimentos amarelos',
-  ];
+  static final _suggestions = dietaryLabels;
 
   final _otherRestrictions = TextEditingController();
   final Set<String> _selectedRestrictions = {};
@@ -53,8 +48,9 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
     _metricMenus = preferences.metricMenus;
     _selectedRestrictions
       ..clear()
-      ..addAll(preferences.dietaryRestrictions.where(_suggestions.contains));
+      ..addAll(preferences.dietaryRestrictions.map(dietaryLabel).where(_suggestions.contains));
     _otherRestrictions.text = preferences.dietaryRestrictions
+        .map(dietaryLabel)
         .where((item) => !_suggestions.contains(item))
         .join(', ');
   }
