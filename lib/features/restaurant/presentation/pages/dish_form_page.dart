@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'photo_crop_page.dart';
 import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -370,7 +371,13 @@ class _DishFormPageState extends State<DishFormPage> {
         imageQuality: 100,
       );
       if (picked == null) return;
-      final compressed = await _compressPhoto(await picked.readAsBytes());
+      final original = await picked.readAsBytes();
+      if (!mounted) return;
+      final edited = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute(builder: (_) => PhotoCropPage(bytes: original)),
+      );
+      if (edited == null || !mounted) return;
+      final compressed = await _compressPhoto(edited);
       if (!mounted) return;
       setState(() {
         _pendingImages.add(
