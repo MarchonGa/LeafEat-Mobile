@@ -902,7 +902,16 @@ class _ResultCardState extends State<_ResultCard> {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) =>
-                  EstablishmentDetailPage(establishment: establishment),
+                  EstablishmentDetailPage(
+                    establishment: establishment,
+                    selectedDish: dish,
+                    nutritionTargets: {
+                      if (target.calories != null) 'calories': target.calories!.toDouble(),
+                      if (target.proteinGrams != null) 'protein': target.proteinGrams!,
+                      if (target.carbohydrateGrams != null) 'carbohydrate': target.carbohydrateGrams!,
+                      if (target.fatGrams != null) 'fat': target.fatGrams!,
+                    },
+                  ),
             ),
           ),
           child: Padding(
