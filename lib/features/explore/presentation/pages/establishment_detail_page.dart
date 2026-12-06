@@ -288,11 +288,21 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
                 title: Text('Este estabelecimento ainda não cadastrou pratos.'),
               ),
             )
-          else
-            ...dishes.map(
-              (dish) =>
-                  _DishCard(dish: dish, establishmentId: establishment.id, highlighted: dish.id == selected?.id && compatible(dish), unconfirmed: restrictions.isNotEmpty && !compatible(dish)),
+          else ...[
+            if (restrictions.isNotEmpty && !dishes.any(compatible))
+              const Text('Nenhum prato tem compatibilidade declarada com todos os seus filtros.'),
+            ...dishes.where(compatible).map(
+              (dish) => _DishCard(dish: dish, establishmentId: establishment.id, highlighted: dish.id == selected?.id),
             ),
+            if (restrictions.isNotEmpty && dishes.any((dish) => !compatible(dish)))
+              ExpansionTile(
+                title: const Text('Outros pratos — não recomendados'),
+                subtitle: const Text('Incompatíveis ou sem confirmação para suas restrições.'),
+                children: dishes.where((dish) => !compatible(dish)).map(
+                  (dish) => _DishCard(dish: dish, establishmentId: establishment.id, unconfirmed: true),
+                ).toList(),
+              ),
+          ],
         ],
       ),
     );
