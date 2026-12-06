@@ -533,6 +533,20 @@ class _DishFormPageState extends State<DishFormPage> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
       ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.all(16),
+        child: FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: const Icon(Icons.save),
+              label: Text(
+                _saving
+                    ? 'Salvando...'
+                    : editing
+                    ? 'Salvar alterações'
+                    : 'Cadastrar prato',
+              ),
+            ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -733,17 +747,6 @@ class _DishFormPageState extends State<DishFormPage> {
               ],
             ),
             const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.save),
-              label: Text(
-                _saving
-                    ? 'Salvando...'
-                    : editing
-                    ? 'Salvar alterações'
-                    : 'Cadastrar prato',
-              ),
-            ),
           ],
         ),
       ),
