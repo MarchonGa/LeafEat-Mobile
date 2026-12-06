@@ -1,0 +1,32 @@
+const dietaryGroups = <String, Map<String, String>>{
+  'Preferências alimentares': {
+    'vegan': 'Vegano',
+    'vegetarian': 'Vegetariano',
+    'ovolacto': 'Ovolactovegetariano',
+    'pescatarian': 'Pescetariano',
+  },
+  'Intolerâncias e restrições': {
+    'lactose': 'Sem lactose',
+    'gluten': 'Sem glúten',
+    'fructose': 'Sem frutose',
+  },
+  'Alergias e ingredientes': {
+    'milk': 'Leite e derivados',
+    'egg': 'Ovos',
+    'peanut': 'Amendoim',
+    'soy': 'Soja',
+    'wheat': 'Trigo',
+    'fish': 'Peixes',
+    'crustaceans': 'Crustáceos (incluindo camarão)',
+    'molluscs': 'Moluscos',
+    'tree_nuts': 'Castanhas e nozes',
+    'sesame': 'Gergelim',
+    'mustard': 'Mostarda',
+    'celery': 'Aipo',
+    'lupin': 'Tremoço',
+    'sulfites': 'Sulfitos',
+    'garlic': 'Alho',
+    'onion': 'Cebola',
+    'pepper': 'Pimenta',
+  },
+};
