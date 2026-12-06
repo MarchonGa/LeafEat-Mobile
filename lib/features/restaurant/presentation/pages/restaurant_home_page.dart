@@ -50,8 +50,9 @@ class _RestaurantHomePageState extends State<RestaurantHomePage> {
       var pendingVisits = 0;
       try {
         final visits = await repository.visits();
-        pendingVisits =
-            visits.where((item) => item.status == 'Scheduled').length;
+        pendingVisits = visits
+            .where((item) => item.status == 'Scheduled')
+            .length;
       } catch (_) {
         // O painel principal continua disponível se o feed falhar.
       }
@@ -123,7 +124,9 @@ class _RestaurantHomePageState extends State<RestaurantHomePage> {
                           ? Theme.of(context).colorScheme.primaryContainer
                           : null,
                       child: ListTile(
-                        leading: const Icon(Icons.notifications_active_outlined),
+                        leading: const Icon(
+                          Icons.notifications_active_outlined,
+                        ),
                         title: Text(
                           _pendingVisits == 1
                               ? '1 cliente pretende comparecer'
@@ -206,13 +209,11 @@ class _RestaurantHomePageState extends State<RestaurantHomePage> {
     );
   }
 
-  String _rating(double value) =>
-      value.toStringAsFixed(1).replaceAll('.', ',');
+  String _rating(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
 
-  String _percentage(double value) =>
-      value == value.roundToDouble()
-          ? value.toStringAsFixed(0)
-          : value.toStringAsFixed(1).replaceAll('.', ',');
+  String _percentage(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1).replaceAll('.', ',');
 }
 
 class _CoverageCard extends StatelessWidget {
@@ -243,8 +244,8 @@ class _CoverageCard extends StatelessWidget {
                 Text(
                   FeatureFlags.nutritionalBadges
                       ? level == null
-                          ? 'Sem selo'
-                          : 'Selo $level'
+                            ? 'Sem selo'
+                            : 'Selo $level'
                       : 'Informações nutricionais cadastradas',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
@@ -275,11 +276,11 @@ class _CoverageCard extends StatelessWidget {
   }
 
   Color _badgeColor(String? level) => switch (level) {
-        'Bronze' => const Color(0xFF9C6B30),
-        'Prata' => const Color(0xFF757575),
-        'Ouro' => const Color(0xFFC28B00),
-        _ => Colors.grey,
-      };
+    'Bronze' => const Color(0xFF9C6B30),
+    'Prata' => const Color(0xFF757575),
+    'Ouro' => const Color(0xFFC28B00),
+    _ => Colors.grey,
+  };
 }
 
 class _SummaryCard extends StatelessWidget {
@@ -302,10 +303,7 @@ class _SummaryCard extends StatelessWidget {
           children: [
             Icon(icon, color: AppColors.primary),
             const SizedBox(height: 8),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
+            Text(value, style: Theme.of(context).textTheme.headlineSmall),
             Text(label),
           ],
         ),

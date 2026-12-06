@@ -32,22 +32,26 @@ class CustomerRepository {
   }
 
   Future<List<Establishment>> favorites() async {
-    final json = await _api.get('/api/customer/favorites', token: _token) as List<dynamic>;
-    return json.map((item) => Establishment.fromJson(item as Map<String, dynamic>)).toList();
+    final json = await _api.get(
+      '/api/customer/favorites',
+      token: _token,
+    ) as List<dynamic>;
+    return json
+        .map((item) => Establishment.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
-  Future<void> addFavorite(String establishmentId) => _api.post(
-        '/api/customer/favorites/$establishmentId', token: _token);
+  Future<void> addFavorite(String establishmentId) =>
+      _api.post('/api/customer/favorites/$establishmentId', token: _token);
 
-  Future<void> removeFavorite(String establishmentId) => _api.delete(
-        '/api/customer/favorites/$establishmentId', token: _token);
+  Future<void> removeFavorite(String establishmentId) =>
+      _api.delete('/api/customer/favorites/$establishmentId', token: _token);
 
   Future<List<CustomerVisit>> visits() async {
     final json =
         await _api.get('/api/customer/visits', token: _token) as List<dynamic>;
     return json
-        .map((item) =>
-            CustomerVisit.fromJson(item as Map<String, dynamic>))
+        .map((item) => CustomerVisit.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
@@ -72,23 +76,38 @@ class CustomerRepository {
       _api.delete('/api/customer/visits/$id', token: _token);
 
   Future<List<CustomerReview>> reviews() async {
-    final json = await _api.get('/api/customer/reviews', token: _token) as List<dynamic>;
-    return json.map((item) => CustomerReview.fromJson(item as Map<String, dynamic>)).toList();
+    final json =
+        await _api.get('/api/customer/reviews', token: _token) as List<dynamic>;
+    return json
+        .map((item) => CustomerReview.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Future<CustomerReview> createReview(Map<String, dynamic> body) async {
-    final json = await _api.post('/api/customer/reviews', body: body, token: _token);
+    final json = await _api.post(
+      '/api/customer/reviews',
+      body: body,
+      token: _token,
+    );
     return CustomerReview.fromJson(json as Map<String, dynamic>);
   }
 
   Future<NutritionDay> nutritionFor(DateTime date) async {
-    final value = '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    final json = await _api.get('/api/customer/nutrition?date=$value', token: _token);
+    final value =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    final json = await _api.get(
+      '/api/customer/nutrition?date=$value',
+      token: _token,
+    );
     return NutritionDay.fromJson(json as Map<String, dynamic>);
   }
 
   Future<NutritionEntry> addNutrition(Map<String, dynamic> body) async {
-    final json = await _api.post('/api/customer/nutrition', body: body, token: _token);
+    final json = await _api.post(
+      '/api/customer/nutrition',
+      body: body,
+      token: _token,
+    );
     return NutritionEntry.fromJson(json as Map<String, dynamic>);
   }
 

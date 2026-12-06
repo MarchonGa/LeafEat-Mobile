@@ -20,19 +20,12 @@ class WelcomePage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.eco,
-                size: 100,
-                color: AppColors.primary,
-              ),
+              const Icon(Icons.eco, size: 100, color: AppColors.primary),
               const SizedBox(height: 24),
               const Text(
                 'Bem-vindo ao LeafEat!',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               const Text(

@@ -89,9 +89,8 @@ class _RestaurantVisitsPageState extends State<RestaurantVisitsPage> {
         );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -102,9 +101,8 @@ class _RestaurantVisitsPageState extends State<RestaurantVisitsPage> {
       if (mounted) _reload();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -118,13 +116,13 @@ class _RestaurantVisitsPageState extends State<RestaurantVisitsPage> {
   }
 
   String _status(String value) => switch (value) {
-        'Scheduled' => 'Cliente pretende comparecer',
-        'Confirmed' => 'Presença confirmada',
-        'Evaluated' => 'Presença confirmada e avaliada',
-        'Cancelled' => 'Cancelada pelo cliente',
-        'NoShow' => 'Não compareceu',
-        _ => value,
-      };
+    'Scheduled' => 'Cliente pretende comparecer',
+    'Confirmed' => 'Presença confirmada',
+    'Evaluated' => 'Presença confirmada e avaliada',
+    'Cancelled' => 'Cancelada pelo cliente',
+    'NoShow' => 'Não compareceu',
+    _ => value,
+  };
 
   @override
   Widget build(BuildContext context) {

@@ -39,14 +39,8 @@ void main() {
       'referenceServingGrams': 20,
       'sortOrder': 3,
       'createdAt': '2026-11-18T12:00:00Z',
-      'total': {
-        'energyKcal': 64,
-        'carbohydrateGrams': 17,
-      },
-      'per100Grams': {
-        'energyKcal': 320,
-        'carbohydrateGrams': 85,
-      },
+      'total': {'energyKcal': 64, 'carbohydrateGrams': 17},
+      'per100Grams': {'energyKcal': 320, 'carbohydrateGrams': 85},
       'ingredients': <dynamic>[],
     });
 

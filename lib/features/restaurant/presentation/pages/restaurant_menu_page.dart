@@ -12,8 +12,7 @@ class RestaurantMenuPage extends StatefulWidget {
   const RestaurantMenuPage({super.key});
 
   @override
-  State<RestaurantMenuPage> createState() =>
-      _RestaurantMenuPageState();
+  State<RestaurantMenuPage> createState() => _RestaurantMenuPageState();
 }
 
 class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
@@ -46,9 +45,8 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
       _error = null;
     });
     try {
-      final establishment = await EstablishmentsRepository(
-        session.apiClient,
-      ).detail(establishmentId);
+      final establishment = await EstablishmentsRepository(session.apiClient)
+          .detail(establishmentId);
       if (!mounted) return;
       setState(() {
         _dishes
@@ -66,11 +64,9 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
   }
 
   Future<void> _openForm({Dish? dish, int? index}) async {
-    final result = await Navigator.of(context).push<Dish>(
-      MaterialPageRoute(
-        builder: (_) => DishFormPage(dish: dish),
-      ),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<Dish>(MaterialPageRoute(builder: (_) => DishFormPage(dish: dish)));
     if (result == null || !mounted) return;
     setState(() {
       if (index == null) {
@@ -82,9 +78,7 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          index == null
-              ? 'Prato cadastrado.'
-              : 'Alterações salvas.',
+          index == null ? 'Prato cadastrado.' : 'Alterações salvas.',
         ),
       ),
     );
@@ -136,14 +130,13 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
       ).deleteDish(establishmentId, dish.id);
       if (!mounted) return;
       setState(() => _dishes.removeWhere((item) => item.id == dish.id));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('"${dish.name}" foi excluído.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('"${dish.name}" foi excluído.')));
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _deletingDishId = null);
@@ -235,16 +228,12 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
                       ),
                     )
                   else
-                    for (var index = 0;
-                        index < _dishes.length;
-                        index++)
+                    for (var index = 0; index < _dishes.length; index++)
                       _DishCard(
                         dish: _dishes[index],
                         deleting: _deletingDishId == _dishes[index].id,
-                        onEdit: () => _openForm(
-                          dish: _dishes[index],
-                          index: index,
-                        ),
+                        onEdit: () =>
+                            _openForm(dish: _dishes[index], index: index),
                         onDelete: () => _confirmDelete(_dishes[index]),
                       ),
                 ],

@@ -36,9 +36,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       Navigator.of(context).pop();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -47,7 +46,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   String? _passwordValidator(String? value) {
     final password = value ?? '';
-    final valid = password.length >= 8 &&
+    final valid =
+        password.length >= 8 &&
         RegExp('[A-Z]').hasMatch(password) &&
         RegExp('[a-z]').hasMatch(password) &&
         RegExp('[0-9]').hasMatch(password) &&
@@ -67,57 +67,56 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Alterar senha'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-        ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              _field(_current, 'Senha atual'),
-              _field(_password, 'Nova senha', validator: _passwordValidator),
-              _field(
-                _confirmation,
-                'Confirmar nova senha',
-                validator: (value) => value == _password.text
-                    ? null
-                    : 'As senhas não coincidem.',
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: const Icon(Icons.lock_reset),
-                label: Text(_saving ? 'Salvando...' : 'Alterar senha'),
-              ),
-            ],
+    appBar: AppBar(
+      title: const Text('Alterar senha'),
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.onPrimary,
+    ),
+    body: Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _field(_current, 'Senha atual'),
+          _field(_password, 'Nova senha', validator: _passwordValidator),
+          _field(
+            _confirmation,
+            'Confirmar nova senha',
+            validator: (value) =>
+                value == _password.text ? null : 'As senhas não coincidem.',
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: const Icon(Icons.lock_reset),
+            label: Text(_saving ? 'Salvando...' : 'Alterar senha'),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _field(
     TextEditingController controller,
     String label, {
     FormFieldValidator<String>? validator,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: TextFormField(
-          controller: controller,
-          obscureText: _obscure,
-          validator: validator ??
-              (value) => (value ?? '').isEmpty ? 'Campo obrigatório.' : null,
-          decoration: InputDecoration(
-            labelText: label,
-            border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              tooltip: _obscure ? 'Mostrar senhas' : 'Ocultar senhas',
-              onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-            ),
-          ),
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: TextFormField(
+      controller: controller,
+      obscureText: _obscure,
+      validator:
+          validator ??
+          (value) => (value ?? '').isEmpty ? 'Campo obrigatório.' : null,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          tooltip: _obscure ? 'Mostrar senhas' : 'Ocultar senhas',
+          onPressed: () => setState(() => _obscure = !_obscure),
+          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
         ),
-      );
+      ),
+    ),
+  );
 }

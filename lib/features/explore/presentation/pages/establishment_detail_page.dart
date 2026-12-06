@@ -10,10 +10,7 @@ import 'package:leafeat_mobile/features/explore/presentation/pages/dish_detail_p
 import 'package:leafeat_mobile/features/explore/presentation/widgets/badge_chip.dart';
 
 class EstablishmentDetailPage extends StatefulWidget {
-  const EstablishmentDetailPage({
-    required this.establishment,
-    super.key,
-  });
+  const EstablishmentDetailPage({required this.establishment, super.key});
 
   final Establishment establishment;
 
@@ -22,8 +19,7 @@ class EstablishmentDetailPage extends StatefulWidget {
       _EstablishmentDetailPageState();
 }
 
-class _EstablishmentDetailPageState
-    extends State<EstablishmentDetailPage> {
+class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
   bool? _favorite;
   bool _changingFavorite = false;
   bool _detailsRequested = false;
@@ -96,9 +92,7 @@ class _EstablishmentDetailPageState
       ).favorites();
       if (!mounted) return;
       setState(() {
-        _favorite = items.any(
-          (item) => item.id == establishment.id,
-        );
+        _favorite = items.any((item) => item.id == establishment.id);
       });
     } catch (_) {
       if (mounted) {
@@ -111,13 +105,10 @@ class _EstablishmentDetailPageState
 
   Future<void> _toggleFavorite() async {
     final session = AppSessionScope.read(context);
-    if (session.mode != UserMode.customer ||
-        session.token == null) {
+    if (session.mode != UserMode.customer || session.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Entre como cliente para salvar favoritos.',
-          ),
+          content: Text('Entre como cliente para salvar favoritos.'),
         ),
       );
       return;
@@ -127,10 +118,7 @@ class _EstablishmentDetailPageState
       _changingFavorite = true;
     });
     try {
-      final repository = CustomerRepository(
-        session.apiClient,
-        session.token!,
-      );
+      final repository = CustomerRepository(session.apiClient, session.token!);
       if (_favorite == true) {
         await repository.removeFavorite(establishment.id);
       } else {
@@ -143,9 +131,8 @@ class _EstablishmentDetailPageState
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) {
@@ -172,12 +159,9 @@ class _EstablishmentDetailPageState
             tooltip: _favorite == true
                 ? 'Remover dos favoritos'
                 : 'Adicionar aos favoritos',
-            onPressed:
-                _changingFavorite ? null : _toggleFavorite,
+            onPressed: _changingFavorite ? null : _toggleFavorite,
             icon: Icon(
-              _favorite == true
-                  ? Icons.favorite
-                  : Icons.favorite_border,
+              _favorite == true ? Icons.favorite : Icons.favorite_border,
             ),
           ),
         ],
@@ -191,8 +175,7 @@ class _EstablishmentDetailPageState
           ],
           if (_detailsError != null) ...[
             Card(
-              color:
-                  Theme.of(context).colorScheme.errorContainer,
+              color: Theme.of(context).colorScheme.errorContainer,
               child: ListTile(
                 leading: const Icon(Icons.cloud_off_outlined),
                 title: Text(_detailsError!),
@@ -217,14 +200,11 @@ class _EstablishmentDetailPageState
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       establishment.category,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -235,9 +215,7 @@ class _EstablishmentDetailPageState
                           size: 20,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'Nota do ambiente: $environmentRating',
-                        ),
+                        Text('Nota do ambiente: $environmentRating'),
                       ],
                     ),
                     if (FeatureFlags.nutritionalBadges &&
@@ -256,41 +234,29 @@ class _EstablishmentDetailPageState
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.location_on_outlined,
-                size: 20,
-              ),
+              const Icon(Icons.location_on_outlined, size: 20),
               const SizedBox(width: 8),
               Expanded(child: Text(establishment.address)),
             ],
           ),
           const SizedBox(height: 26),
-          Text(
-            'Pratos',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          Text('Pratos', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 8),
           const Text(
             'As notas e avaliações são apresentadas separadamente em cada prato.',
           ),
           const SizedBox(height: 12),
-          if (!_loadingDetails &&
-              establishment.dishes.isEmpty)
+          if (!_loadingDetails && establishment.dishes.isEmpty)
             const Card(
               child: ListTile(
-                leading:
-                    Icon(Icons.restaurant_menu_outlined),
-                title: Text(
-                  'Este estabelecimento ainda não cadastrou pratos.',
-                ),
+                leading: Icon(Icons.restaurant_menu_outlined),
+                title: Text('Este estabelecimento ainda não cadastrou pratos.'),
               ),
             )
           else
             ...establishment.dishes.map(
-              (dish) => _DishCard(
-                dish: dish,
-                establishmentId: establishment.id,
-              ),
+              (dish) =>
+                  _DishCard(dish: dish, establishmentId: establishment.id),
             ),
         ],
       ),
@@ -299,19 +265,14 @@ class _EstablishmentDetailPageState
 }
 
 class _DishCard extends StatelessWidget {
-  const _DishCard({
-    required this.dish,
-    required this.establishmentId,
-  });
+  const _DishCard({required this.dish, required this.establishmentId});
 
   final Dish dish;
   final String establishmentId;
 
   @override
   Widget build(BuildContext context) {
-    final rating = dish.averageRating
-        .toStringAsFixed(1)
-        .replaceAll('.', ',');
+    final rating = dish.averageRating.toStringAsFixed(1).replaceAll('.', ',');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -349,13 +310,9 @@ class _DishCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    dish.totalReviews == 0
-                        ? Icons.star_border
-                        : Icons.star,
+                    dish.totalReviews == 0 ? Icons.star_border : Icons.star,
                     color: dish.totalReviews == 0
-                        ? Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
                         : Colors.amber,
                     size: 18,
                   ),
@@ -373,10 +330,8 @@ class _DishCard extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push<void>(
           MaterialPageRoute(
-            builder: (_) => DishDetailPage(
-              dish: dish,
-              establishmentId: establishmentId,
-            ),
+            builder: (_) =>
+                DishDetailPage(dish: dish, establishmentId: establishmentId),
           ),
         ),
       ),

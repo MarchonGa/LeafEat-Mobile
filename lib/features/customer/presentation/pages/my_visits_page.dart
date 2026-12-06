@@ -62,9 +62,8 @@ class _MyVisitsPageState extends State<MyVisitsPage> {
       if (mounted) _reload();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -166,11 +165,11 @@ class _MyVisitsPageState extends State<MyVisitsPage> {
                         const Text('Código para apresentar ao restaurante'),
                         SelectableText(
                           visit.confirmationCode,
-                          style:
-                              Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                       ],
                       if (visit.canReview) ...[

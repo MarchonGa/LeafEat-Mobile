@@ -12,8 +12,7 @@ class PublicProfileSettingsPage extends StatefulWidget {
       _PublicProfileSettingsPageState();
 }
 
-class _PublicProfileSettingsPageState
-    extends State<PublicProfileSettingsPage> {
+class _PublicProfileSettingsPageState extends State<PublicProfileSettingsPage> {
   final _alias = TextEditingController();
   final Set<String> _publicPreferences = {};
   AccountProfile? _profile;
@@ -65,9 +64,7 @@ class _PublicProfileSettingsPageState
       case 'Masked':
         return '${name.characters.first}******';
       case 'Alias':
-        return _alias.text.trim().isEmpty
-            ? 'Seu apelido'
-            : _alias.text.trim();
+        return _alias.text.trim().isEmpty ? 'Seu apelido' : _alias.text.trim();
       case 'Anonymous':
         return 'Cliente LeafEat';
       default:
@@ -115,146 +112,131 @@ class _PublicProfileSettingsPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Perfil público'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-        ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (_error != null)
-                    Card(
-                      color: Theme.of(context).colorScheme.errorContainer,
-                      child: ListTile(
-                        leading: const Icon(Icons.error_outline),
-                        title: Text(_error!),
-                      ),
-                    ),
-                  Text(
-                    'Como você aparecerá',
-                    style: Theme.of(context).textTheme.titleLarge,
+    appBar: AppBar(
+      title: const Text('Perfil público'),
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.onPrimary,
+    ),
+    body: _loading
+        ? const Center(child: CircularProgressIndicator())
+        : ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              if (_error != null)
+                Card(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: ListTile(
+                    leading: const Icon(Icons.error_outline),
+                    title: Text(_error!),
                   ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: _mode,
-                    decoration: const InputDecoration(
-                      labelText: 'Identificação nas avaliações',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'FirstName',
-                        child: Text('Somente o primeiro nome'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Masked',
-                        child: Text('Nome oculto (G******)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Alias',
-                        child: Text('Apelido'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Anonymous',
-                        child: Text('Anônimo'),
-                      ),
-                    ],
-                    onChanged: _saving
-                        ? null
-                        : (value) => setState(
-                              () => _mode = value ?? 'FirstName',
-                            ),
-                  ),
-                  if (_mode == 'Alias') ...[
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _alias,
-                      onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'Apelido público',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  Card(
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.person_outline),
-                      ),
-                      title: Text(_previewName),
-                      subtitle: Text(
-                        _showPreferences && _publicPreferences.isNotEmpty
-                            ? _publicPreferences.join(' • ')
-                            : 'Nenhuma preferência pública',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Preferências públicas',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Mostrar preferências alimentares',
-                    ),
-                    subtitle: const Text(
-                      'Nada será publicado sem sua autorização.',
-                    ),
-                    value: _showPreferences,
-                    onChanged: _saving
-                        ? null
-                        : (value) => setState(
-                              () => _showPreferences = value,
-                            ),
-                  ),
-                  if (_showPreferences)
-                    if ((_profile?.dietaryRestrictions ?? []).isEmpty)
-                      const Card(
-                        child: ListTile(
-                          leading: Icon(Icons.info_outline),
-                          title: Text('Nenhuma restrição cadastrada'),
-                          subtitle: Text(
-                            'Cadastre-as em Preferências alimentares.',
-                          ),
-                        ),
-                      )
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final preference
-                              in _profile!.dietaryRestrictions)
-                            FilterChip(
-                              label: Text(preference),
-                              selected:
-                                  _publicPreferences.contains(preference),
-                              onSelected: _saving
-                                  ? null
-                                  : (selected) => setState(() {
-                                        if (selected) {
-                                          _publicPreferences.add(preference);
-                                        } else {
-                                          _publicPreferences
-                                              .remove(preference);
-                                        }
-                                      }),
-                            ),
-                        ],
-                      ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Salvando...' : 'Salvar'),
-                  ),
-                ],
+                ),
+              Text(
+                'Como você aparecerá',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-      );
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _mode,
+                decoration: const InputDecoration(
+                  labelText: 'Identificação nas avaliações',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'FirstName',
+                    child: Text('Somente o primeiro nome'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Masked',
+                    child: Text('Nome oculto (G******)'),
+                  ),
+                  DropdownMenuItem(value: 'Alias', child: Text('Apelido')),
+                  DropdownMenuItem(value: 'Anonymous', child: Text('Anônimo')),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _mode = value ?? 'FirstName'),
+              ),
+              if (_mode == 'Alias') ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _alias,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'Apelido público',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.person_outline),
+                  ),
+                  title: Text(_previewName),
+                  subtitle: Text(
+                    _showPreferences && _publicPreferences.isNotEmpty
+                        ? _publicPreferences.join(' • ')
+                        : 'Nenhuma preferência pública',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Preferências públicas',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Mostrar preferências alimentares'),
+                subtitle: const Text(
+                  'Nada será publicado sem sua autorização.',
+                ),
+                value: _showPreferences,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _showPreferences = value),
+              ),
+              if (_showPreferences)
+                if ((_profile?.dietaryRestrictions ?? []).isEmpty)
+                  const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.info_outline),
+                      title: Text('Nenhuma restrição cadastrada'),
+                      subtitle: Text(
+                        'Cadastre-as em Preferências alimentares.',
+                      ),
+                    ),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final preference in _profile!.dietaryRestrictions)
+                        FilterChip(
+                          label: Text(preference),
+                          selected: _publicPreferences.contains(preference),
+                          onSelected: _saving
+                              ? null
+                              : (selected) => setState(() {
+                                  if (selected) {
+                                    _publicPreferences.add(preference);
+                                  } else {
+                                    _publicPreferences.remove(preference);
+                                  }
+                                }),
+                        ),
+                    ],
+                  ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: _saving ? null : _save,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(_saving ? 'Salvando...' : 'Salvar'),
+              ),
+            ],
+          ),
+  );
 }

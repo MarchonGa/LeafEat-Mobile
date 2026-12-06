@@ -24,40 +24,30 @@ class RestaurantReview {
       RestaurantReview(
         id: json['id'] as String,
         customerId: json['customerId']?.toString() ?? '',
-        customerName:
-            json['customerName'] as String? ?? 'Cliente LeafEat',
+        customerName: json['customerName'] as String? ?? 'Cliente LeafEat',
         dishId: json['dishId'] as String?,
         dishName: json['dishName'] as String?,
         dishRating: (json['dishRating'] as num).toInt(),
-        environmentRating:
-            (json['environmentRating'] as num).toInt(),
+        environmentRating: (json['environmentRating'] as num).toInt(),
         comment: json['comment'] as String,
         createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
-        helpfulCount:
-            (json['helpfulCount'] as num? ?? 0).toInt(),
-        notHelpfulCount:
-            (json['notHelpfulCount'] as num? ?? 0).toInt(),
+        helpfulCount: (json['helpfulCount'] as num? ?? 0).toInt(),
+        notHelpfulCount: (json['notHelpfulCount'] as num? ?? 0).toInt(),
         visitId: json['visitId']?.toString() ?? '',
         visitScheduledAt: DateTime.parse(
           (json['visitScheduledAt'] ?? json['createdAt']) as String,
         ).toLocal(),
         visitConfirmedAt: json['visitConfirmedAt'] == null
             ? null
-            : DateTime.parse(
-                json['visitConfirmedAt'] as String,
-              ).toLocal(),
+            : DateTime.parse(json['visitConfirmedAt'] as String).toLocal(),
         restaurantResponse: json['restaurantResponse'] as String?,
         responseUpdatedAt: json['responseUpdatedAt'] == null
             ? null
-            : DateTime.parse(
-                json['responseUpdatedAt'] as String,
-              ).toLocal(),
+            : DateTime.parse(json['responseUpdatedAt'] as String).toLocal(),
         internalNote: json['internalNote'] as String?,
         internalNoteUpdatedAt: json['internalNoteUpdatedAt'] == null
             ? null
-            : DateTime.parse(
-                json['internalNoteUpdatedAt'] as String,
-              ).toLocal(),
+            : DateTime.parse(json['internalNoteUpdatedAt'] as String).toLocal(),
       );
 
   final String id;
@@ -79,6 +69,5 @@ class RestaurantReview {
   final String? internalNote;
   final DateTime? internalNoteUpdatedAt;
 
-  double get averageRating =>
-      (dishRating + environmentRating) / 2;
+  double get averageRating => (dishRating + environmentRating) / 2;
 }

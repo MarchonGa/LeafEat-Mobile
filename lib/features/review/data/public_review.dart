@@ -19,33 +19,28 @@ class PublicReview {
     this.responseUpdatedAt,
   });
 
-  factory PublicReview.fromJson(Map<String, dynamic> json) =>
-      PublicReview(
-        id: json['id'] as String,
-        authorId: json['authorId'] as String,
-        authorDisplayName:
-            json['authorDisplayName'] as String? ?? 'Cliente LeafEat',
-        establishmentId: json['establishmentId'] as String,
-        dishId: json['dishId'] as String?,
-        dishName: json['dishName'] as String?,
-        dishRating: (json['dishRating'] as num).toInt(),
-        environmentRating:
-            (json['environmentRating'] as num).toInt(),
-        comment: json['comment'] as String,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        helpfulCount:
-            (json['helpfulCount'] as num? ?? 0).toInt(),
-        notHelpfulCount:
-            (json['notHelpfulCount'] as num? ?? 0).toInt(),
-        currentUserVote:
-            (json['currentUserVote'] as num?)?.toInt(),
-        isOwnReview: json['isOwnReview'] as bool? ?? false,
-        presenceConfirmed: json['presenceConfirmed'] as bool? ?? false,
-        restaurantResponse: json['restaurantResponse'] as String?,
-        responseUpdatedAt: json['responseUpdatedAt'] == null
-            ? null
-            : DateTime.parse(json['responseUpdatedAt'] as String).toLocal(),
-      );
+  factory PublicReview.fromJson(Map<String, dynamic> json) => PublicReview(
+    id: json['id'] as String,
+    authorId: json['authorId'] as String,
+    authorDisplayName:
+        json['authorDisplayName'] as String? ?? 'Cliente LeafEat',
+    establishmentId: json['establishmentId'] as String,
+    dishId: json['dishId'] as String?,
+    dishName: json['dishName'] as String?,
+    dishRating: (json['dishRating'] as num).toInt(),
+    environmentRating: (json['environmentRating'] as num).toInt(),
+    comment: json['comment'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    helpfulCount: (json['helpfulCount'] as num? ?? 0).toInt(),
+    notHelpfulCount: (json['notHelpfulCount'] as num? ?? 0).toInt(),
+    currentUserVote: (json['currentUserVote'] as num?)?.toInt(),
+    isOwnReview: json['isOwnReview'] as bool? ?? false,
+    presenceConfirmed: json['presenceConfirmed'] as bool? ?? false,
+    restaurantResponse: json['restaurantResponse'] as String?,
+    responseUpdatedAt: json['responseUpdatedAt'] == null
+        ? null
+        : DateTime.parse(json['responseUpdatedAt'] as String).toLocal(),
+  );
 
   final String id;
   final String authorId;
@@ -65,34 +60,28 @@ class PublicReview {
   final String? restaurantResponse;
   final DateTime? responseUpdatedAt;
 
-  double get averageRating =>
-      (dishRating + environmentRating) / 2;
+  double get averageRating => (dishRating + environmentRating) / 2;
 
-  PublicReview withVoteSummary(Map<String, dynamic> json) =>
-      PublicReview(
-        id: id,
-        authorId: authorId,
-        authorDisplayName: authorDisplayName,
-        establishmentId: establishmentId,
-        dishId: dishId,
-        dishName: dishName,
-        dishRating: dishRating,
-        environmentRating: environmentRating,
-        comment: comment,
-        createdAt: createdAt,
-        helpfulCount:
-            (json['helpfulCount'] as num? ?? helpfulCount).toInt(),
-        notHelpfulCount:
-            (json['notHelpfulCount'] as num? ??
-                    notHelpfulCount)
-                .toInt(),
-        currentUserVote:
-            (json['currentUserVote'] as num?)?.toInt(),
-        isOwnReview: isOwnReview,
-        presenceConfirmed: presenceConfirmed,
-        restaurantResponse: restaurantResponse,
-        responseUpdatedAt: responseUpdatedAt,
-      );
+  PublicReview withVoteSummary(Map<String, dynamic> json) => PublicReview(
+    id: id,
+    authorId: authorId,
+    authorDisplayName: authorDisplayName,
+    establishmentId: establishmentId,
+    dishId: dishId,
+    dishName: dishName,
+    dishRating: dishRating,
+    environmentRating: environmentRating,
+    comment: comment,
+    createdAt: createdAt,
+    helpfulCount: (json['helpfulCount'] as num? ?? helpfulCount).toInt(),
+    notHelpfulCount: (json['notHelpfulCount'] as num? ?? notHelpfulCount)
+        .toInt(),
+    currentUserVote: (json['currentUserVote'] as num?)?.toInt(),
+    isOwnReview: isOwnReview,
+    presenceConfirmed: presenceConfirmed,
+    restaurantResponse: restaurantResponse,
+    responseUpdatedAt: responseUpdatedAt,
+  );
 }
 
 class PublicCustomerProfile {
@@ -102,16 +91,12 @@ class PublicCustomerProfile {
     required this.dietaryPreferences,
   });
 
-  factory PublicCustomerProfile.fromJson(
-    Map<String, dynamic> json,
-  ) =>
+  factory PublicCustomerProfile.fromJson(Map<String, dynamic> json) =>
       PublicCustomerProfile(
         userId: json['userId'] as String,
-        displayName:
-            json['displayName'] as String? ?? 'Cliente LeafEat',
+        displayName: json['displayName'] as String? ?? 'Cliente LeafEat',
         dietaryPreferences:
-            (json['dietaryPreferences'] as List<dynamic>? ??
-                    const [])
+            (json['dietaryPreferences'] as List<dynamic>? ?? const [])
                 .map((item) => item.toString())
                 .toList(),
       );

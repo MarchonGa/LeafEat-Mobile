@@ -16,8 +16,7 @@ class NutritionalCatalogRepository {
     final query = <String, String>{
       'page': page.toString(),
       'pageSize': pageSize.toString(),
-      if (search != null && search.trim().isNotEmpty)
-        'search': search.trim(),
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       if (preparation != null && preparation.trim().isNotEmpty)
         'preparation': preparation.trim(),
       if (category != null && category.trim().isNotEmpty)

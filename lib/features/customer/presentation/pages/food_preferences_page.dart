@@ -99,20 +99,22 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
     if (repository == null) return;
     setState(() => _saving = true);
     try {
-      final saved = await repository.updateFoodPreferences(FoodPreferences(
-        vegan: _vegan,
-        lactoseFree: _lactoseFree,
-        metricMenus: _metricMenus,
-        dietaryRestrictions: _restrictions(),
-      ));
+      final saved = await repository.updateFoodPreferences(
+        FoodPreferences(
+          vegan: _vegan,
+          lactoseFree: _lactoseFree,
+          metricMenus: _metricMenus,
+          dietaryRestrictions: _restrictions(),
+        ),
+      );
       if (!mounted) return;
       final session = AppSessionScope.read(context);
       session.setFoodPreferences(saved);
       final user = session.user;
       if (user != null) {
-        await session.updateUser(user.copyWith(
-          dietaryRestrictions: saved.dietaryRestrictions,
-        ));
+        await session.updateUser(
+          user.copyWith(dietaryRestrictions: saved.dietaryRestrictions),
+        );
       }
       if (!mounted) return;
       setState(() {
@@ -120,16 +122,13 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
         _error = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preferências e restrições atualizadas.'),
-        ),
+        const SnackBar(content: Text('Preferências e restrições atualizadas.')),
       );
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -214,17 +213,16 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                     for (final restriction in _suggestions)
                       FilterChip(
                         label: Text(restriction),
-                        selected:
-                            _selectedRestrictions.contains(restriction),
+                        selected: _selectedRestrictions.contains(restriction),
                         onSelected: _saving
                             ? null
                             : (selected) => setState(() {
-                                  if (selected) {
-                                    _selectedRestrictions.add(restriction);
-                                  } else {
-                                    _selectedRestrictions.remove(restriction);
-                                  }
-                                }),
+                                if (selected) {
+                                  _selectedRestrictions.add(restriction);
+                                } else {
+                                  _selectedRestrictions.remove(restriction);
+                                }
+                              }),
                       ),
                   ],
                 ),
@@ -249,9 +247,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.save_outlined),
-                  label: Text(
-                    _saving ? 'Salvando...' : 'Salvar preferências',
-                  ),
+                  label: Text(_saving ? 'Salvando...' : 'Salvar preferências'),
                 ),
               ],
             ),

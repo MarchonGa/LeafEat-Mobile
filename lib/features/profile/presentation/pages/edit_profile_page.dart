@@ -95,12 +95,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
         : profiles.first;
     _restaurantCuisineTypes
       ..clear()
-      ..addAll(RestaurantClassification.selectedFrom(
-        profile.category,
-        RestaurantClassification.cuisineTypes,
-      ));
-    _category.text =
-        RestaurantClassification.additionalFrom(profile.category);
+      ..addAll(
+        RestaurantClassification.selectedFrom(
+          profile.category,
+          RestaurantClassification.cuisineTypes,
+        ),
+      );
+    _category.text = RestaurantClassification.additionalFrom(profile.category);
     _description.text = profile.description ?? '';
   }
 
@@ -140,11 +141,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final session = AppSessionScope.read(context);
       final currentUser = session.user;
       if (currentUser != null) {
-        await session.updateUser(currentUser.copyWith(
-          name: profile.name,
-          email: profile.email,
-          dietaryRestrictions: profile.dietaryRestrictions,
-        ));
+        await session.updateUser(
+          currentUser.copyWith(
+            name: profile.name,
+            email: profile.email,
+            dietaryRestrictions: profile.dietaryRestrictions,
+          ),
+        );
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -154,9 +157,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -265,8 +267,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) =>
-                                const PublicProfileSettingsPage(),
+                            builder: (_) => const PublicProfileSettingsPage(),
                           ),
                         ),
                       ),
@@ -285,16 +286,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       validator: (value) => _digits(value, 8, 'O CEP'),
                       keyboardType: TextInputType.number,
                     ),
-                    _field(
-                      _addressNumber,
-                      'Número',
-                      validator: _required,
-                    ),
-                    _field(
-                      _neighborhood,
-                      'Bairro',
-                      validator: _required,
-                    ),
+                    _field(_addressNumber, 'Número', validator: _required),
+                    _field(_neighborhood, 'Bairro', validator: _required),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -311,10 +304,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             'Informação autodeclarada pelo estabelecimento.',
                       ),
                       items: RestaurantClassification.dietaryProfiles
-                          .map((item) => DropdownMenuItem(
-                                value: item,
-                                child: Text(item),
-                              ))
+                          .map(
+                            (item) => DropdownMenuItem(
+                              value: item,
+                              child: Text(item),
+                            ),
+                          )
                           .toList(growable: false),
                       onChanged: (value) => setState(() {
                         if (value != null) {
@@ -340,8 +335,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             .map(
                               (item) => FilterChip(
                                 label: Text(item),
-                                selected:
-                                    _restaurantCuisineTypes.contains(item),
+                                selected: _restaurantCuisineTypes.contains(
+                                  item,
+                                ),
                                 onSelected: (selected) => setState(() {
                                   selected
                                       ? _restaurantCuisineTypes.add(item)
@@ -353,10 +349,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _field(
-                      _category,
-                      'Outra especialidade (opcional)',
-                    ),
+                    _field(_category, 'Outra especialidade (opcional)'),
                     _field(
                       _description,
                       'Descrição pública',

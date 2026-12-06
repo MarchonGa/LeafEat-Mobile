@@ -7,10 +7,7 @@ class Badge {
     final normalizedPercentage = percentage.clamp(0, 100).toDouble();
 
     if (normalizedPercentage < 10) {
-      return Badge._(
-        level: BadgeLevel.none,
-        percentage: normalizedPercentage,
-      );
+      return Badge._(level: BadgeLevel.none, percentage: normalizedPercentage);
     }
     if (normalizedPercentage < 50) {
       return Badge._(
@@ -24,10 +21,7 @@ class Badge {
         percentage: normalizedPercentage,
       );
     }
-    return Badge._(
-      level: BadgeLevel.gold,
-      percentage: normalizedPercentage,
-    );
+    return Badge._(level: BadgeLevel.gold, percentage: normalizedPercentage);
   }
 
   final BadgeLevel level;

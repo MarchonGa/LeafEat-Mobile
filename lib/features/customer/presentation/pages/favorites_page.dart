@@ -146,9 +146,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     setState(() => _favorites.insert(insertionIndex, establishment));
   }
 
-  Future<_RemovalDecision?> _confirmRemoval(
-    Establishment establishment,
-  ) async {
+  Future<_RemovalDecision?> _confirmRemoval(Establishment establishment) async {
     var doNotAskAgain = false;
     return showDialog<_RemovalDecision>(
       context: context,
@@ -168,9 +166,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 controlAffinity: ListTileControlAffinity.leading,
                 title: const Text('Não perguntar novamente'),
                 value: doNotAskAgain,
-                onChanged: (value) => setDialogState(
-                  () => doNotAskAgain = value ?? false,
-                ),
+                onChanged: (value) =>
+                    setDialogState(() => doNotAskAgain = value ?? false),
               ),
             ],
           ),
@@ -181,10 +178,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(
-                _RemovalDecision(
-                  confirmed: true,
-                  doNotAskAgain: doNotAskAgain,
-                ),
+                _RemovalDecision(confirmed: true, doNotAskAgain: doNotAskAgain),
               ),
               child: const Text('Remover'),
             ),
@@ -275,9 +269,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
               ),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => EstablishmentDetailPage(
-                    establishment: establishment,
-                  ),
+                  builder: (_) =>
+                      EstablishmentDetailPage(establishment: establishment),
                 ),
               ),
             ),
@@ -306,16 +299,16 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 56, color: AppColors.primary),
-              const SizedBox(height: 16),
-              Text(text, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 56, color: AppColors.primary),
+          const SizedBox(height: 16),
+          Text(text, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
 }

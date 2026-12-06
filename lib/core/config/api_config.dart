@@ -10,10 +10,7 @@ class ApiConfig {
     if (compileTimeUrl.isNotEmpty) return compileTimeUrl;
 
     if (!dotenv.isInitialized) return _defaultBaseUrl;
-    return dotenv.maybeGet(
-          'API_BASE_URL',
-          fallback: _defaultBaseUrl,
-        ) ??
+    return dotenv.maybeGet('API_BASE_URL', fallback: _defaultBaseUrl) ??
         _defaultBaseUrl;
   }
 }

@@ -15,12 +15,10 @@ class RestaurantDashboard {
         establishmentId: json['establishmentId'] as String,
         establishmentName: json['establishmentName'] as String,
         totalDishes: (json['totalDishes'] as num).toInt(),
-        dishesWithNutrition:
-            (json['dishesWithNutrition'] as num).toInt(),
+        dishesWithNutrition: (json['dishesWithNutrition'] as num).toInt(),
         reviewCount: (json['reviewCount'] as num).toInt(),
         averageRating: (json['averageRating'] as num).toDouble(),
-        coveragePercentage:
-            (json['coveragePercentage'] as num).toDouble(),
+        coveragePercentage: (json['coveragePercentage'] as num).toDouble(),
         badgeLevel: json['badgeLevel'] as String?,
       );
 

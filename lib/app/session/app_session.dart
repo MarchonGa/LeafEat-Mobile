@@ -16,8 +16,8 @@ class AppSession extends ChangeNotifier {
     ApiClient? apiClient,
     FlutterSecureStorage? secureStorage,
     this.enablePersistence = true,
-  })  : apiClient = apiClient ?? ApiClient(),
-        _secureStorage = secureStorage ?? const FlutterSecureStorage() {
+  }) : apiClient = apiClient ?? ApiClient(),
+       _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     authRepository = AuthRepository(this.apiClient);
   }
 
@@ -78,9 +78,7 @@ class AppSession extends ChangeNotifier {
 
       if (token != null && userJson != null) {
         _token = token;
-        _user = AuthUser.fromJson(
-          jsonDecode(userJson) as Map<String, dynamic>,
-        );
+        _user = AuthUser.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
         _mode = _user!.role;
       } else {
         await _secureStorage.delete(key: _tokenKey);
@@ -191,16 +189,16 @@ class AppSessionScope extends InheritedNotifier<AppSession> {
   }
 
   static AppSession read(BuildContext context) {
-    final element =
-        context.getElementForInheritedWidgetOfExactType<AppSessionScope>();
+    final element = context
+        .getElementForInheritedWidgetOfExactType<AppSessionScope>();
     final scope = element?.widget as AppSessionScope?;
     assert(scope != null, 'AppSessionScope não encontrado.');
     return scope!.notifier!;
   }
 
   static AppSession? maybeRead(BuildContext context) {
-    final element =
-        context.getElementForInheritedWidgetOfExactType<AppSessionScope>();
+    final element = context
+        .getElementForInheritedWidgetOfExactType<AppSessionScope>();
     final scope = element?.widget as AppSessionScope?;
     return scope?.notifier;
   }

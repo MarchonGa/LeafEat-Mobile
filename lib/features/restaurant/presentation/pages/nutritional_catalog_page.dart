@@ -7,10 +7,7 @@ import 'package:leafeat_mobile/features/restaurant/data/nutritional_food.dart';
 import 'package:leafeat_mobile/features/restaurant/data/restaurant_recipe.dart';
 
 class NutritionalCatalogPage extends StatefulWidget {
-  const NutritionalCatalogPage({
-    this.selectionMode = false,
-    super.key,
-  });
+  const NutritionalCatalogPage({this.selectionMode = false, super.key});
 
   final bool selectionMode;
 
@@ -55,12 +52,8 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
 
     try {
       final session = AppSessionScope.read(context);
-      final result = await NutritionalCatalogRepository(
-        session.apiClient,
-      ).search(
-        search: _searchController.text,
-        page: reset ? 1 : _page + 1,
-      );
+      final result = await NutritionalCatalogRepository(session.apiClient)
+          .search(search: _searchController.text, page: reset ? 1 : _page + 1);
       if (!mounted) return;
       setState(() {
         if (reset) _foods.clear();
@@ -131,9 +124,7 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
                           decimal: true,
                         ),
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[0-9,.]'),
-                          ),
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')),
                         ],
                         decoration: const InputDecoration(
                           labelText: 'Quantidade usada',
@@ -198,11 +189,11 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
                         FilledButton.icon(
                           onPressed: grams > 0
                               ? () => Navigator.of(sheetContext).pop(
-                                    NutritionalFoodSelection(
-                                      food: food,
-                                      quantityGrams: grams,
-                                    ),
-                                  )
+                                  NutritionalFoodSelection(
+                                    food: food,
+                                    quantityGrams: grams,
+                                  ),
+                                )
                               : null,
                           icon: const Icon(Icons.add),
                           label: const Text('Adicionar à receita'),
@@ -227,7 +218,11 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.selectionMode ? 'Escolher ingrediente' : 'Catálogo nutricional'),
+        title: Text(
+          widget.selectionMode
+              ? 'Escolher ingrediente'
+              : 'Catálogo nutricional',
+        ),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
       ),
@@ -240,9 +235,9 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
             Text(
               widget.selectionMode
                   ? 'Pesquise um alimento, informe a quantidade usada e '
-                      'adicione-o à receita.'
+                        'adicione-o à receita.'
                   : 'Consulte alimentos da TACO e calcule os nutrientes para '
-                      'a quantidade realmente usada na receita.',
+                        'a quantidade realmente usada na receita.',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 14),
@@ -326,8 +321,7 @@ class _NutritionalCatalogPageState extends State<NutritionalCatalogPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 64),
                   child: OutlinedButton.icon(
-                    onPressed:
-                        _loadingMore ? null : () => _load(reset: false),
+                    onPressed: _loadingMore ? null : () => _load(reset: false),
                     icon: _loadingMore
                         ? const SizedBox.square(
                             dimension: 18,

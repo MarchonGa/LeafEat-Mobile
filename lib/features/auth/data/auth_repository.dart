@@ -8,9 +8,9 @@ class AuthResult {
   final AuthUser user;
 
   factory AuthResult.fromJson(Map<String, dynamic> json) => AuthResult(
-        token: json['token'] as String,
-        user: AuthUser.fromJson(json['user'] as Map<String, dynamic>),
-      );
+    token: json['token'] as String,
+    user: AuthUser.fromJson(json['user'] as Map<String, dynamic>),
+  );
 }
 
 class AuthRepository {
@@ -18,11 +18,14 @@ class AuthRepository {
 
   final ApiClient _api;
 
-  Future<AuthResult> login({required String email, required String password}) async {
-    final json = await _api.post('/api/auth/login', body: {
-      'email': email.trim(),
-      'password': password,
-    });
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  }) async {
+    final json = await _api.post(
+      '/api/auth/login',
+      body: {'email': email.trim(), 'password': password},
+    );
     return AuthResult.fromJson(json as Map<String, dynamic>);
   }
 

@@ -5,12 +5,12 @@ import 'package:leafeat_mobile/features/establishments/domain/models/establishme
 import 'package:leafeat_mobile/features/explore/presentation/pages/establishment_detail_page.dart';
 
 void main() {
-  testWidgets('visitor opens a dish and its nutritional details', (tester) async {
+  testWidgets('visitor opens a dish and its nutritional details', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: EstablishmentDetailPage(
-          establishment: mockEstablishments.first,
-        ),
+        home: EstablishmentDetailPage(establishment: mockEstablishments.first),
       ),
     );
     await tester.pumpAndSettle();
@@ -26,8 +26,9 @@ void main() {
     expect(find.text('Proteínas'), findsOneWidget);
   });
 
-  testWidgets('shows a clear message when an establishment has no dishes',
-      (tester) async {
+  testWidgets('shows a clear message when an establishment has no dishes', (
+    tester,
+  ) async {
     const establishment = Establishment(
       id: 'empty-menu',
       name: 'Restaurante sem cardápio',

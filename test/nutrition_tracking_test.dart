@@ -21,20 +21,20 @@ void main() {
     expect(calories, 2020);
   });
 
-  testWidgets('adds an external meal to daily nutrition totals', (tester) async {
+  testWidgets('adds an external meal to daily nutrition totals', (
+    tester,
+  ) async {
     var mealAdded = false;
     final client = MockClient((request) async {
       final path = request.url.path;
       if (request.method == 'GET' && path == '/api/customer/nutrition') {
         final entries = <Map<String, dynamic>>[
           _entry('breakfast', 'Café da manhã', 1280, 72, 145, 44),
-          if (mealAdded)
-            _entry('external', 'Marmita caseira', 500, 30, 60, 15),
+          if (mealAdded) _entry('external', 'Marmita caseira', 500, 30, 60, 15),
         ];
         return _jsonResponse({'entries': entries});
       }
-      if (request.method == 'GET' &&
-          path == '/api/customer/nutrition-goals') {
+      if (request.method == 'GET' && path == '/api/customer/nutrition-goals') {
         return _jsonResponse({
           'calories': 2000,
           'proteinGrams': 110,
@@ -57,21 +57,25 @@ void main() {
       enablePersistence: false,
     );
     addTearDown(session.dispose);
-    await session.authenticate(const AuthResult(
-      token: 'test-token',
-      user: AuthUser(
-        id: 'customer-id',
-        name: 'Cliente Teste',
-        email: 'cliente@teste.local',
-        role: UserMode.customer,
-        dietaryRestrictions: [],
+    await session.authenticate(
+      const AuthResult(
+        token: 'test-token',
+        user: AuthUser(
+          id: 'customer-id',
+          name: 'Cliente Teste',
+          email: 'cliente@teste.local',
+          role: UserMode.customer,
+          dietaryRestrictions: [],
+        ),
       ),
-    ));
+    );
 
-    await tester.pumpWidget(AppSessionScope(
-      notifier: session,
-      child: const MaterialApp(home: NutritionTrackingPage()),
-    ));
+    await tester.pumpWidget(
+      AppSessionScope(
+        notifier: session,
+        child: const MaterialApp(home: NutritionTrackingPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Adicionar refeição externa'));
@@ -98,10 +102,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Gorduras'),
       '15',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Fibras'),
-      '0',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Fibras'), '0');
     await tester.ensureVisible(find.text('Adicionar ao resumo'));
     await tester.tap(find.text('Adicionar ao resumo'));
     await tester.pumpAndSettle();
@@ -121,18 +122,17 @@ Map<String, dynamic> _entry(
   num proteins,
   num carbohydrates,
   num fats,
-) =>
-    {
-      'id': id,
-      'name': name,
-      'consumedAt': '2026-11-16T12:00:00Z',
-      'calories': calories,
-      'proteinGrams': proteins,
-      'carbohydrateGrams': carbohydrates,
-      'fatGrams': fats,
-      'fiberGrams': 0,
-      'isExternal': id == 'external',
-    };
+) => {
+  'id': id,
+  'name': name,
+  'consumedAt': '2026-11-16T12:00:00Z',
+  'calories': calories,
+  'proteinGrams': proteins,
+  'carbohydrateGrams': carbohydrates,
+  'fatGrams': fats,
+  'fiberGrams': 0,
+  'isExternal': id == 'external',
+};
 
 http.Response _jsonResponse(Object body, {int statusCode = 200}) =>
     http.Response(

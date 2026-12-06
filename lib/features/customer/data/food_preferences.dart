@@ -23,11 +23,11 @@ class FoodPreferences {
   final List<String> dietaryRestrictions;
 
   Map<String, dynamic> toJson() => {
-        'vegan': vegan,
-        'lactoseFree': lactoseFree,
-        'metricMenus': metricMenus,
-        'dietaryRestrictions': dietaryRestrictions,
-      };
+    'vegan': vegan,
+    'lactoseFree': lactoseFree,
+    'metricMenus': metricMenus,
+    'dietaryRestrictions': dietaryRestrictions,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -39,11 +39,11 @@ class FoodPreferences {
 
   @override
   int get hashCode => Object.hash(
-        vegan,
-        lactoseFree,
-        metricMenus,
-        Object.hashAll(dietaryRestrictions),
-      );
+    vegan,
+    lactoseFree,
+    metricMenus,
+    Object.hashAll(dietaryRestrictions),
+  );
 
   static bool _sameItems(List<String> first, List<String> second) {
     if (first.length != second.length) return false;

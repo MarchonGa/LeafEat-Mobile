@@ -13,20 +13,20 @@ class CustomerVisit {
   });
 
   factory CustomerVisit.fromJson(Map<String, dynamic> json) => CustomerVisit(
-        id: json['id'] as String,
-        establishmentId: json['establishmentId'] as String,
-        establishmentName:
-            json['establishmentName'] as String? ?? 'Estabelecimento',
-        dishId: json['dishId'] as String,
-        dishName: json['dishName'] as String? ?? 'Prato',
-        confirmationCode: json['confirmationCode'] as String,
-        status: json['status'] as String,
-        scheduledAt: DateTime.parse(json['scheduledAt'] as String).toLocal(),
-        confirmedAt: json['confirmedAt'] == null
-            ? null
-            : DateTime.parse(json['confirmedAt'] as String).toLocal(),
-        canReview: json['canReview'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    establishmentId: json['establishmentId'] as String,
+    establishmentName:
+        json['establishmentName'] as String? ?? 'Estabelecimento',
+    dishId: json['dishId'] as String,
+    dishName: json['dishName'] as String? ?? 'Prato',
+    confirmationCode: json['confirmationCode'] as String,
+    status: json['status'] as String,
+    scheduledAt: DateTime.parse(json['scheduledAt'] as String).toLocal(),
+    confirmedAt: json['confirmedAt'] == null
+        ? null
+        : DateTime.parse(json['confirmedAt'] as String).toLocal(),
+    canReview: json['canReview'] as bool? ?? false,
+  );
 
   final String id;
   final String establishmentId;
@@ -40,11 +40,11 @@ class CustomerVisit {
   final bool canReview;
 
   String get statusLabel => switch (status) {
-        'Scheduled' => 'Aguardando comparecimento',
-        'Confirmed' => 'Presença confirmada',
-        'Evaluated' => 'Avaliação enviada',
-        'Cancelled' => 'Cancelada',
-        'NoShow' => 'Não compareceu',
-        _ => status,
-      };
+    'Scheduled' => 'Aguardando comparecimento',
+    'Confirmed' => 'Presença confirmada',
+    'Evaluated' => 'Avaliação enviada',
+    'Cancelled' => 'Cancelada',
+    'NoShow' => 'Não compareceu',
+    _ => status,
+  };
 }

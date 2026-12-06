@@ -83,14 +83,17 @@ class _ExplorePageState extends State<ExplorePage> {
       fatGrams: _numberOf(_fatController),
     );
     if (!target.hasAnyValue) {
-      setState(() => _error =
-          'Informe ao menos uma meta: calorias, proteínas, carboidratos ou lipídios.');
+      setState(
+        () => _error = 'Informe ao menos uma meta: calorias, proteínas, carboidratos ou lipídios.',
+      );
       return;
     }
 
     final session = AppSessionScope.maybeRead(context);
     if (session == null) {
-      setState(() => _error = 'Não foi possível acessar a configuração da API.');
+      setState(
+        () => _error = 'Não foi possível acessar a configuração da API.',
+      );
       return;
     }
 
@@ -103,18 +106,19 @@ class _ExplorePageState extends State<ExplorePage> {
     try {
       final results = await EstablishmentsRepository(session.apiClient)
           .searchDishes(
-        calories: target.calories,
-        proteinGrams: target.proteinGrams,
-        carbohydrateGrams: target.carbohydrateGrams,
-        fatGrams: target.fatGrams,
-        vegan: _vegan,
-        lactoseFree: _lactoseFree,
-      );
+            calories: target.calories,
+            proteinGrams: target.proteinGrams,
+            carbohydrateGrams: target.carbohydrateGrams,
+            fatGrams: target.fatGrams,
+            vegan: _vegan,
+            lactoseFree: _lactoseFree,
+          );
       if (mounted) setState(() => _results = results);
     } catch (_) {
       if (mounted) {
-        setState(() => _error =
-            'Não foi possível buscar os pratos. Confirme se a API está em execução.');
+        setState(
+          () => _error = 'Não foi possível buscar os pratos. Confirme se a API está em execução.',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -124,7 +128,9 @@ class _ExplorePageState extends State<ExplorePage> {
   Future<void> _searchRestaurants() async {
     final session = AppSessionScope.maybeRead(context);
     if (session == null) {
-      setState(() => _error = 'Não foi possível acessar a configuração da API.');
+      setState(
+        () => _error = 'Não foi possível acessar a configuração da API.',
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -135,30 +141,40 @@ class _ExplorePageState extends State<ExplorePage> {
     try {
       final query = _restaurantQueryController.text.trim().toLowerCase();
       final all = await EstablishmentsRepository(session.apiClient).list();
-      final filtered = all.where((establishment) {
-        final matchesQuery = query.isEmpty ||
-            establishment.name.toLowerCase().contains(query) ||
-            establishment.category.toLowerCase().contains(query);
-        final matchesProfile = _restaurantDietaryProfiles.isEmpty ||
-            _restaurantDietaryProfiles.any((profile) =>
-                RestaurantClassification.contains(
-                  establishment.category,
-                  profile,
-                ));
-        final matchesCuisine = _restaurantCuisineTypes.isEmpty ||
-            _restaurantCuisineTypes.any((type) =>
-                RestaurantClassification.contains(
-                  establishment.category,
-                  type,
-                ));
-        return matchesQuery && matchesProfile && matchesCuisine;
-      }).toList(growable: false)
-        ..sort((first, second) => first.name.compareTo(second.name));
+      final filtered =
+          all
+              .where((establishment) {
+                final matchesQuery =
+                    query.isEmpty ||
+                    establishment.name.toLowerCase().contains(query) ||
+                    establishment.category.toLowerCase().contains(query);
+                final matchesProfile =
+                    _restaurantDietaryProfiles.isEmpty ||
+                    _restaurantDietaryProfiles.any(
+                      (profile) => RestaurantClassification.contains(
+                        establishment.category,
+                        profile,
+                      ),
+                    );
+                final matchesCuisine =
+                    _restaurantCuisineTypes.isEmpty ||
+                    _restaurantCuisineTypes.any(
+                      (type) => RestaurantClassification.contains(
+                        establishment.category,
+                        type,
+                      ),
+                    );
+                return matchesQuery && matchesProfile && matchesCuisine;
+              })
+              .toList(growable: false)
+            ..sort((first, second) => first.name.compareTo(second.name));
       if (mounted) setState(() => _restaurantResults = filtered);
     } catch (_) {
       if (mounted) {
-        setState(() => _error =
-            'Não foi possível buscar os restaurantes. Tente novamente.');
+        setState(
+          () => _error =
+              'Não foi possível buscar os restaurantes. Tente novamente.',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -179,8 +195,7 @@ class _ExplorePageState extends State<ExplorePage> {
             CheckboxListTile(
               value: vegan,
               title: const Text('Vegano'),
-              onChanged: (value) =>
-                  setSheetState(() => vegan = value ?? false),
+              onChanged: (value) => setSheetState(() => vegan = value ?? false),
             ),
             CheckboxListTile(
               value: lactoseFree,
@@ -223,9 +238,11 @@ class _ExplorePageState extends State<ExplorePage> {
               (item) => CheckboxListTile(
                 value: profiles.contains(item),
                 title: Text(item),
-                onChanged: (selected) => setSheetState(() => selected == true
-                    ? profiles.add(item)
-                    : profiles.remove(item)),
+                onChanged: (selected) => setSheetState(
+                  () => selected == true
+                      ? profiles.add(item)
+                      : profiles.remove(item),
+                ),
               ),
             ),
             const _FilterGroupTitle('Tipo de cozinha'),
@@ -233,9 +250,11 @@ class _ExplorePageState extends State<ExplorePage> {
               (item) => CheckboxListTile(
                 value: cuisines.contains(item),
                 title: Text(item),
-                onChanged: (selected) => setSheetState(() => selected == true
-                    ? cuisines.add(item)
-                    : cuisines.remove(item)),
+                onChanged: (selected) => setSheetState(
+                  () => selected == true
+                      ? cuisines.add(item)
+                      : cuisines.remove(item),
+                ),
               ),
             ),
             const Padding(
@@ -270,8 +289,7 @@ class _ExplorePageState extends State<ExplorePage> {
   Widget build(BuildContext context) {
     final activeFilterCount = _mode == _ExploreMode.dishes
         ? (_vegan ? 1 : 0) + (_lactoseFree ? 1 : 0)
-        : _restaurantDietaryProfiles.length +
-            _restaurantCuisineTypes.length;
+        : _restaurantDietaryProfiles.length + _restaurantCuisineTypes.length;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Explorar'),
@@ -313,12 +331,14 @@ class _ExplorePageState extends State<ExplorePage> {
                   onPressed: _loading
                       ? null
                       : (_mode == _ExploreMode.dishes
-                          ? _showDishFilters
-                          : _showRestaurantFilters),
+                            ? _showDishFilters
+                            : _showRestaurantFilters),
                   icon: const Icon(Icons.tune),
-                  label: Text(activeFilterCount == 0
-                      ? 'Filtros'
-                      : 'Filtros ($activeFilterCount)'),
+                  label: Text(
+                    activeFilterCount == 0
+                        ? 'Filtros'
+                        : 'Filtros ($activeFilterCount)',
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -326,12 +346,14 @@ class _ExplorePageState extends State<ExplorePage> {
                     onPressed: _loading
                         ? null
                         : (_mode == _ExploreMode.dishes
-                            ? _search
-                            : _searchRestaurants),
+                              ? _search
+                              : _searchRestaurants),
                     icon: const Icon(Icons.search),
-                    label: Text(_mode == _ExploreMode.dishes
-                        ? 'Buscar melhores pratos'
-                        : 'Buscar restaurantes'),
+                    label: Text(
+                      _mode == _ExploreMode.dishes
+                          ? 'Buscar melhores pratos'
+                          : 'Buscar restaurantes',
+                    ),
                   ),
                 ),
               ],
@@ -362,99 +384,99 @@ class _ExplorePageState extends State<ExplorePage> {
   }
 
   Widget _buildDishSearchForm() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Qual meta você quer atingir?',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Preencha apenas o que importa para você. Os resultados serão '
-            'ordenados pelo prato mais próximo da sua meta.',
-          ),
-          const SizedBox(height: 20),
-          Form(
-            key: _formKey,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final fieldWidth = constraints.maxWidth >= 520
-                    ? (constraints.maxWidth - 12) / 2
-                    : constraints.maxWidth;
-                return Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    _TargetField(
-                      width: fieldWidth,
-                      controller: _caloriesController,
-                      label: 'Calorias',
-                      suffix: 'kcal',
-                      icon: Icons.local_fire_department_outlined,
-                      validator: _validateNumber,
-                      decimal: false,
-                      onSubmitted: (_) => _search(),
-                    ),
-                    _TargetField(
-                      width: fieldWidth,
-                      controller: _proteinController,
-                      label: 'Proteínas',
-                      suffix: 'g',
-                      icon: Icons.fitness_center,
-                      validator: _validateNumber,
-                      onSubmitted: (_) => _search(),
-                    ),
-                    _TargetField(
-                      width: fieldWidth,
-                      controller: _carbohydrateController,
-                      label: 'Carboidratos',
-                      suffix: 'g',
-                      icon: Icons.grain,
-                      validator: _validateNumber,
-                      onSubmitted: (_) => _search(),
-                    ),
-                    _TargetField(
-                      width: fieldWidth,
-                      controller: _fatController,
-                      label: 'Lipídios',
-                      suffix: 'g',
-                      icon: Icons.opacity_outlined,
-                      validator: _validateNumber,
-                      onSubmitted: (_) => _search(),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Qual meta você quer atingir?',
+        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Preencha apenas o que importa para você. Os resultados serão '
+        'ordenados pelo prato mais próximo da sua meta.',
+      ),
+      const SizedBox(height: 20),
+      Form(
+        key: _formKey,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final fieldWidth = constraints.maxWidth >= 520
+                ? (constraints.maxWidth - 12) / 2
+                : constraints.maxWidth;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _TargetField(
+                  width: fieldWidth,
+                  controller: _caloriesController,
+                  label: 'Calorias',
+                  suffix: 'kcal',
+                  icon: Icons.local_fire_department_outlined,
+                  validator: _validateNumber,
+                  decimal: false,
+                  onSubmitted: (_) => _search(),
+                ),
+                _TargetField(
+                  width: fieldWidth,
+                  controller: _proteinController,
+                  label: 'Proteínas',
+                  suffix: 'g',
+                  icon: Icons.fitness_center,
+                  validator: _validateNumber,
+                  onSubmitted: (_) => _search(),
+                ),
+                _TargetField(
+                  width: fieldWidth,
+                  controller: _carbohydrateController,
+                  label: 'Carboidratos',
+                  suffix: 'g',
+                  icon: Icons.grain,
+                  validator: _validateNumber,
+                  onSubmitted: (_) => _search(),
+                ),
+                _TargetField(
+                  width: fieldWidth,
+                  controller: _fatController,
+                  label: 'Lipídios',
+                  suffix: 'g',
+                  icon: Icons.opacity_outlined,
+                  validator: _validateNumber,
+                  onSubmitted: (_) => _search(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ],
+  );
 
   Widget _buildRestaurantSearchForm() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Encontre um restaurante',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Busque pelo nome ou use filtros de cardápio e tipo de cozinha.',
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _restaurantQueryController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _searchRestaurants(),
-            decoration: const InputDecoration(
-              labelText: 'Nome do restaurante',
-              hintText: 'Ex.: Sabor Natural',
-              prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
-            ),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Encontre um restaurante',
+        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Busque pelo nome ou use filtros de cardápio e tipo de cozinha.',
+      ),
+      const SizedBox(height: 20),
+      TextField(
+        controller: _restaurantQueryController,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => _searchRestaurants(),
+        decoration: const InputDecoration(
+          labelText: 'Nome do restaurante',
+          hintText: 'Ex.: Sabor Natural',
+          prefixIcon: Icon(Icons.search),
+          border: OutlineInputBorder(),
+        ),
+      ),
+    ],
+  );
 
   Widget _buildRestaurantResults(BuildContext context) {
     final results = _restaurantResults;
@@ -534,43 +556,43 @@ class _FilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * .72,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .72,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(description),
+            const SizedBox(height: 12),
+            Expanded(child: ListView(children: children)),
+            const SizedBox(height: 12),
+            Row(
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 4),
-                Text(description),
-                const SizedBox(height: 12),
-                Expanded(child: ListView(children: children)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: onClear,
-                        child: const Text('Limpar'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: onApply,
-                        child: const Text('Aplicar filtros'),
-                      ),
-                    ),
-                  ],
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onClear,
+                    child: const Text('Limpar'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: onApply,
+                    child: const Text('Aplicar filtros'),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _FilterGroupTitle extends StatelessWidget {
@@ -580,12 +602,9 @@ class _FilterGroupTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
 
 class _RestaurantSearchEmptyState extends StatelessWidget {
@@ -593,28 +612,28 @@ class _RestaurantSearchEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(Icons.storefront_outlined, size: 52),
-              SizedBox(height: 12),
-              Text(
-                'Busque restaurantes por nome ou perfil',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Use os filtros para encontrar, por exemplo, pizzarias ou '
-                'estabelecimentos com cardápio 100% vegano.',
-                textAlign: TextAlign.center,
-              ),
-            ],
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: const Padding(
+      padding: EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Icon(Icons.storefront_outlined, size: 52),
+          SizedBox(height: 12),
+          Text(
+            'Busque restaurantes por nome ou perfil',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+            textAlign: TextAlign.center,
           ),
-        ),
-      );
+          SizedBox(height: 6),
+          Text(
+            'Use os filtros para encontrar, por exemplo, pizzarias ou '
+            'estabelecimentos com cardápio 100% vegano.',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _NoRestaurantResults extends StatelessWidget {
@@ -622,15 +641,15 @@ class _NoRestaurantResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 28),
-        child: Column(
-          children: [
-            Icon(Icons.search_off, size: 56),
-            SizedBox(height: 12),
-            Text('Nenhum restaurante corresponde à busca.'),
-          ],
-        ),
-      );
+    padding: EdgeInsets.symmetric(vertical: 28),
+    child: Column(
+      children: [
+        Icon(Icons.search_off, size: 56),
+        SizedBox(height: 12),
+        Text('Nenhum restaurante corresponde à busca.'),
+      ],
+    ),
+  );
 }
 
 class _RestaurantCard extends StatelessWidget {
@@ -640,59 +659,55 @@ class _RestaurantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(bottom: 12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  EstablishmentDetailPage(establishment: establishment),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                  child: Icon(Icons.restaurant),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        establishment.name,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(establishment.category),
-                      const SizedBox(height: 6),
-                      Text(
-                        establishment.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Informação autodeclarada pelo estabelecimento.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
+    margin: const EdgeInsets.only(bottom: 12),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EstablishmentDetailPage(establishment: establishment),
         ),
-      );
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const CircleAvatar(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              child: Icon(Icons.restaurant),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    establishment.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(establishment.category),
+                  const SizedBox(height: 6),
+                  Text(
+                    establishment.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Informação autodeclarada pelo estabelecimento.',
+                    style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _TargetField extends StatelessWidget {
@@ -769,11 +784,7 @@ class _SearchEmptyState extends StatelessWidget {
 }
 
 class _ResultCard extends StatefulWidget {
-  const _ResultCard({
-    required this.result,
-    required this.target,
-    super.key,
-  });
+  const _ResultCard({required this.result, required this.target, super.key});
 
   final DishSearchResult result;
   final _NutritionTarget target;
@@ -792,8 +803,7 @@ class _ResultCardState extends State<_ResultCard> {
         .where((image) => image.url.isNotEmpty)
         .toList(growable: false);
     return [...photos]
-      ..sort((first, second) =>
-          first.sortOrder.compareTo(second.sortOrder));
+      ..sort((first, second) => first.sortOrder.compareTo(second.sortOrder));
   }
 
   @override
@@ -999,7 +1009,7 @@ class _ResultCardState extends State<_ResultCard> {
                         result.isExactMatch
                             ? 'Este prato bate exatamente a sua meta'
                             : '${(result.matchScore * 100).toStringAsFixed(0)}% '
-                                'de diferença média',
+                                  'de diferença média',
                         style: TextStyle(
                           color: result.isExactMatch ? exactColor : null,
                           fontWeight: result.isExactMatch
@@ -1021,10 +1031,9 @@ class _ResultCardState extends State<_ResultCard> {
   static bool _same(double first, double second) =>
       (first - second).abs() <= 0.01;
 
-  static String _formatNumber(double value) =>
-      value == value.roundToDouble()
-          ? value.toStringAsFixed(0)
-          : value.toStringAsFixed(1);
+  static String _formatNumber(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
 
   static String _formatDistance(double distanceKm) => distanceKm < 1
       ? '${(distanceKm * 1000).round()} m'
@@ -1080,7 +1089,7 @@ class _DishPhotoCarousel extends StatelessWidget {
             itemBuilder: (context, index) => Image.network(
               photos[index].url,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(
+              errorBuilder: (_, _, _) => const ColoredBox(
                 color: Color(0xFFE7EEE5),
                 child: Center(
                   child: Icon(Icons.broken_image_outlined, size: 44),
@@ -1123,10 +1132,7 @@ class _DishPhotoCarousel extends StatelessWidget {
                               : Colors.white60,
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 3,
-                            ),
+                            BoxShadow(color: Colors.black26, blurRadius: 3),
                           ],
                         ),
                       ),
@@ -1154,17 +1160,17 @@ class _CarouselArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: IconButton.filled(
-          tooltip: tooltip,
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.black54,
-            foregroundColor: Colors.white,
-          ),
-          onPressed: onPressed,
-          icon: Icon(icon),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: IconButton.filled(
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.black54,
+        foregroundColor: Colors.white,
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+    ),
+  );
 }
 
 class _NutrientChip extends StatelessWidget {

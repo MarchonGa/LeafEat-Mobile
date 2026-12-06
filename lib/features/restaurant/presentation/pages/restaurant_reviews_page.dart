@@ -9,8 +9,7 @@ class RestaurantReviewsPage extends StatefulWidget {
   const RestaurantReviewsPage({super.key});
 
   @override
-  State<RestaurantReviewsPage> createState() =>
-      _RestaurantReviewsPageState();
+  State<RestaurantReviewsPage> createState() => _RestaurantReviewsPageState();
 }
 
 class _RestaurantReviewsPageState extends State<RestaurantReviewsPage> {
@@ -118,9 +117,8 @@ class _RestaurantReviewsPageState extends State<RestaurantReviewsPage> {
       if (mounted) _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -142,9 +140,8 @@ class _RestaurantReviewsPageState extends State<RestaurantReviewsPage> {
       if (mounted) _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -187,9 +184,7 @@ class _RestaurantReviewsPageState extends State<RestaurantReviewsPage> {
                   if (_reviews.isEmpty && _error == null)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 64),
-                      child: Center(
-                        child: Text('Nenhuma avaliação recebida.'),
-                      ),
+                      child: Center(child: Text('Nenhuma avaliação recebida.')),
                     )
                   else
                     ..._reviews.map(
@@ -250,9 +245,8 @@ class _ReviewCard extends StatelessWidget {
                   tooltip: 'Abrir perfil público',
                   onPressed: () => Navigator.of(context).push<void>(
                     MaterialPageRoute(
-                      builder: (_) => PublicCustomerProfilePage(
-                        userId: review.customerId,
-                      ),
+                      builder: (_) =>
+                          PublicCustomerProfilePage(userId: review.customerId),
                     ),
                   ),
                   icon: const Icon(Icons.person_search_outlined),

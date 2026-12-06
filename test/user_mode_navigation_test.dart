@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:leafeat_mobile/app/app.dart';
 
 void main() {
-  testWidgets('switches between guest, customer, and restaurant views', (tester) async {
+  testWidgets('switches between guest, customer, and restaurant views', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -24,10 +26,7 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsNothing);
     expect(find.text('Confirmar remoção de favoritos'), findsNothing);
 
-    final restaurantChip = find.widgetWithText(
-      ChoiceChip,
-      'Restaurante',
-    );
+    final restaurantChip = find.widgetWithText(ChoiceChip, 'Restaurante');
     expect(restaurantChip, findsOneWidget);
     await tester.tap(restaurantChip);
     await tester.pumpAndSettle();

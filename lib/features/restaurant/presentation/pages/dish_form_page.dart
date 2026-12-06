@@ -48,20 +48,15 @@ class _DishFormPageState extends State<DishFormPage> {
     final dish = widget.dish;
     _persistedDish = dish;
     _existingImages.addAll(dish?.images ?? const []);
-    _hasNutritionInformation =
-        dish?.hasNutritionInformation ?? false;
+    _hasNutritionInformation = dish?.hasNutritionInformation ?? false;
     _name = TextEditingController(text: dish?.name);
     _description = TextEditingController(text: dish?.description);
-    _price = TextEditingController(
-      text: dish?.price.toStringAsFixed(2),
-    );
+    _price = TextEditingController(text: dish?.price.toStringAsFixed(2));
     _protein = TextEditingController(
       text: dish == null ? null : _format(dish.proteinGrams),
     );
     _carbohydrate = TextEditingController(
-      text: dish == null
-          ? null
-          : _format(dish.carbohydrateGrams),
+      text: dish == null ? null : _format(dish.carbohydrateGrams),
     );
     _fat = TextEditingController(
       text: dish == null ? null : _format(dish.fatGrams),
@@ -69,9 +64,9 @@ class _DishFormPageState extends State<DishFormPage> {
     _fiber = TextEditingController(
       text: dish == null ? null : _format(dish.fiberGrams),
     );
-    _automaticFromRecipes = dish != null &&
-        (dish.recipeComponents.isNotEmpty ||
-            dish.foodComponents.isNotEmpty);
+    _automaticFromRecipes =
+        dish != null &&
+        (dish.recipeComponents.isNotEmpty || dish.foodComponents.isNotEmpty);
     _isVegan = dish?.isVegan ?? false;
     _isLactoseFree = dish?.isLactoseFree ?? false;
 
@@ -141,21 +136,19 @@ class _DishFormPageState extends State<DishFormPage> {
       double.tryParse(controller.text.replaceAll(',', '.')) ?? 0;
 
   int get _calculatedCalories => Dish.calculateCalories(
-        proteinGrams: _numberOrZero(_protein),
-        carbohydrateGrams: _numberOrZero(_carbohydrate),
-        fatGrams: _numberOrZero(_fat),
-      );
+    proteinGrams: _numberOrZero(_protein),
+    carbohydrateGrams: _numberOrZero(_carbohydrate),
+    fatGrams: _numberOrZero(_fat),
+  );
 
   Nutrients get _componentTotal => Nutrients(
-        energyKcal: _sumComponents((item) => item.energyKcal),
-        proteinGrams: _sumComponents((item) => item.proteinGrams),
-        carbohydrateGrams:
-            _sumComponents((item) => item.carbohydrateGrams),
-        fatGrams: _sumComponents((item) => item.fatGrams),
-        fiberGrams: _sumComponents((item) => item.fiberGrams),
-        sodiumMilligrams:
-            _sumComponents((item) => item.sodiumMilligrams),
-      );
+    energyKcal: _sumComponents((item) => item.energyKcal),
+    proteinGrams: _sumComponents((item) => item.proteinGrams),
+    carbohydrateGrams: _sumComponents((item) => item.carbohydrateGrams),
+    fatGrams: _sumComponents((item) => item.fatGrams),
+    fiberGrams: _sumComponents((item) => item.fiberGrams),
+    sodiumMilligrams: _sumComponents((item) => item.sodiumMilligrams),
+  );
 
   double? _sumComponents(double? Function(Nutrients) selector) {
     var hasKnownValue = false;
@@ -188,12 +181,9 @@ class _DishFormPageState extends State<DishFormPage> {
   }
 
   Future<void> _addRecipe() async {
-    final selection = await Navigator.of(context)
-        .push<DishRecipeSelection>(
+    final selection = await Navigator.of(context).push<DishRecipeSelection>(
       MaterialPageRoute(
-        builder: (_) => const RestaurantRecipesPage(
-          selectionMode: true,
-        ),
+        builder: (_) => const RestaurantRecipesPage(selectionMode: true),
       ),
     );
     if (selection == null || !mounted) return;
@@ -207,31 +197,24 @@ class _DishFormPageState extends State<DishFormPage> {
       } else {
         final existing = _recipeComponents[index];
         _recipeComponents[index] = existing.copyWith(
-          quantityGrams:
-              existing.quantityGrams + selection.quantityGrams,
+          quantityGrams: existing.quantityGrams + selection.quantityGrams,
         );
       }
     });
     _syncRecipeNutrition();
   }
 
-
   Future<void> _addFood() async {
     final catalogSelection = await Navigator.of(context)
         .push<NutritionalFoodSelection>(
-      MaterialPageRoute(
-        builder: (_) => const NutritionalCatalogPage(
-          selectionMode: true,
-        ),
-      ),
-    );
+          MaterialPageRoute(
+            builder: (_) => const NutritionalCatalogPage(selectionMode: true),
+          ),
+        );
     if (catalogSelection == null || !mounted) return;
-    final selection = DishFoodSelection.fromCatalog(
-      catalogSelection,
-    );
+    final selection = DishFoodSelection.fromCatalog(catalogSelection);
     final index = _foodComponents.indexWhere(
-      (item) =>
-          item.nutritionalFoodId == selection.nutritionalFoodId,
+      (item) => item.nutritionalFoodId == selection.nutritionalFoodId,
     );
     setState(() {
       if (index < 0) {
@@ -239,8 +222,7 @@ class _DishFormPageState extends State<DishFormPage> {
       } else {
         final existing = _foodComponents[index];
         _foodComponents[index] = existing.copyWith(
-          quantityGrams:
-              existing.quantityGrams + selection.quantityGrams,
+          quantityGrams: existing.quantityGrams + selection.quantityGrams,
         );
       }
     });
@@ -259,9 +241,7 @@ class _DishFormPageState extends State<DishFormPage> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')),
           ],
@@ -281,9 +261,8 @@ class _DishFormPageState extends State<DishFormPage> {
               final parsed = double.tryParse(
                 controller.text.replaceAll(',', '.'),
               );
-              Navigator.of(dialogContext).pop(
-                parsed != null && parsed > 0 ? parsed : null,
-              );
+              Navigator.of(dialogContext)
+                  .pop(parsed != null && parsed > 0 ? parsed : null);
             },
             child: const Text('Atualizar'),
           ),
@@ -293,9 +272,7 @@ class _DishFormPageState extends State<DishFormPage> {
     controller.dispose();
     if (quantity == null || !mounted) return;
     setState(() {
-      _foodComponents[index] = component.copyWith(
-        quantityGrams: quantity,
-      );
+      _foodComponents[index] = component.copyWith(quantityGrams: quantity);
     });
     _syncRecipeNutrition();
   }
@@ -312,9 +289,7 @@ class _DishFormPageState extends State<DishFormPage> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')),
           ],
@@ -334,9 +309,8 @@ class _DishFormPageState extends State<DishFormPage> {
               final parsed = double.tryParse(
                 controller.text.replaceAll(',', '.'),
               );
-              Navigator.of(dialogContext).pop(
-                parsed != null && parsed > 0 ? parsed : null,
-              );
+              Navigator.of(dialogContext)
+                  .pop(parsed != null && parsed > 0 ? parsed : null);
             },
             child: const Text('Atualizar'),
           ),
@@ -346,9 +320,7 @@ class _DishFormPageState extends State<DishFormPage> {
     controller.dispose();
     if (quantity == null || !mounted) return;
     setState(() {
-      _recipeComponents[index] = component.copyWith(
-        quantityGrams: quantity,
-      );
+      _recipeComponents[index] = component.copyWith(quantityGrams: quantity);
     });
     _syncRecipeNutrition();
   }
@@ -363,8 +335,7 @@ class _DishFormPageState extends State<DishFormPage> {
     _syncRecipeNutrition();
   }
 
-  int get _imageCount =>
-      _existingImages.length + _pendingImages.length;
+  int get _imageCount => _existingImages.length + _pendingImages.length;
 
   Future<void> _choosePhoto() async {
     if (_imageCount >= 3 || _saving) return;
@@ -376,16 +347,12 @@ class _DishFormPageState extends State<DishFormPage> {
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: const Text('Escolher da galeria'),
-              onTap: () => Navigator.of(sheetContext).pop(
-                ImageSource.gallery,
-              ),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
               title: const Text('Tirar uma foto'),
-              onTap: () => Navigator.of(sheetContext).pop(
-                ImageSource.camera,
-              ),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
           ],
         ),
@@ -405,8 +372,7 @@ class _DishFormPageState extends State<DishFormPage> {
         _pendingImages.add(
           _PendingDishImage(
             bytes: compressed,
-            fileName:
-                'dish-${DateTime.now().microsecondsSinceEpoch}.jpg',
+            fileName: 'dish-${DateTime.now().microsecondsSinceEpoch}.jpg',
           ),
         );
       });
@@ -453,32 +419,23 @@ class _DishFormPageState extends State<DishFormPage> {
   }
 
   Map<String, dynamic> _requestBody() => {
-        'name': _name.text.trim(),
-        'description': _description.text.trim(),
-        'price': _number(_price),
-        'proteinGrams':
-            _hasNutritionInformation ? _number(_protein) : 0,
-        'carbohydrateGrams':
-            _hasNutritionInformation ? _number(_carbohydrate) : 0,
-        'fatGrams': _hasNutritionInformation ? _number(_fat) : 0,
-        'fiberGrams':
-            _hasNutritionInformation ? _number(_fiber) : 0,
-        'isVegan': _isVegan,
-        'isLactoseFree': _isLactoseFree,
-        'hasNutritionInformation': _hasNutritionInformation,
-        'recipeComponents':
-            _hasNutritionInformation && _automaticFromRecipes
-            ? _recipeComponents
-                .map((item) => item.toRequestJson())
-                .toList()
-            : <Map<String, dynamic>>[],
-        'foodComponents':
-            _hasNutritionInformation && _automaticFromRecipes
-            ? _foodComponents
-                .map((item) => item.toRequestJson())
-                .toList()
-            : <Map<String, dynamic>>[],
-      };
+    'name': _name.text.trim(),
+    'description': _description.text.trim(),
+    'price': _number(_price),
+    'proteinGrams': _hasNutritionInformation ? _number(_protein) : 0,
+    'carbohydrateGrams': _hasNutritionInformation ? _number(_carbohydrate) : 0,
+    'fatGrams': _hasNutritionInformation ? _number(_fat) : 0,
+    'fiberGrams': _hasNutritionInformation ? _number(_fiber) : 0,
+    'isVegan': _isVegan,
+    'isLactoseFree': _isLactoseFree,
+    'hasNutritionInformation': _hasNutritionInformation,
+    'recipeComponents': _hasNutritionInformation && _automaticFromRecipes
+        ? _recipeComponents.map((item) => item.toRequestJson()).toList()
+        : <Map<String, dynamic>>[],
+    'foodComponents': _hasNutritionInformation && _automaticFromRecipes
+        ? _foodComponents.map((item) => item.toRequestJson()).toList()
+        : <Map<String, dynamic>>[],
+  };
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -501,9 +458,7 @@ class _DishFormPageState extends State<DishFormPage> {
     if (session.token == null || establishmentId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Entre como restaurante para salvar o prato.',
-          ),
+          content: Text('Entre como restaurante para salvar o prato.'),
         ),
       );
       return;
@@ -517,10 +472,7 @@ class _DishFormPageState extends State<DishFormPage> {
       );
       final existing = _persistedDish;
       final dish = existing == null
-          ? await repository.createDish(
-              establishmentId,
-              _requestBody(),
-            )
+          ? await repository.createDish(establishmentId, _requestBody())
           : await repository.updateDish(
               establishmentId,
               existing.id,
@@ -529,11 +481,7 @@ class _DishFormPageState extends State<DishFormPage> {
       _persistedDish = dish;
 
       for (final imageId in _removedImageIds.toList()) {
-        await repository.deleteDishImage(
-          establishmentId,
-          dish.id,
-          imageId,
-        );
+        await repository.deleteDishImage(establishmentId, dish.id, imageId);
         _removedImageIds.remove(imageId);
       }
       for (final image in _pendingImages.toList()) {
@@ -551,9 +499,8 @@ class _DishFormPageState extends State<DishFormPage> {
       if (mounted) Navigator.of(context).pop(refreshed);
     } on ApiException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -561,9 +508,7 @@ class _DishFormPageState extends State<DishFormPage> {
   }
 
   String? _required(String? value) =>
-      value == null || value.trim().isEmpty
-          ? 'Campo obrigatório.'
-          : null;
+      value == null || value.trim().isEmpty ? 'Campo obrigatório.' : null;
 
   String? _numeric(String? value) {
     if (_required(value) != null) return 'Campo obrigatório.';
@@ -588,23 +533,14 @@ class _DishFormPageState extends State<DishFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            _field(
-              _name,
-              'Nome do prato',
-              validator: _required,
-            ),
+            _field(_name, 'Nome do prato', validator: _required),
             _field(
               _description,
               'Descrição',
               validator: _required,
               maxLines: 3,
             ),
-            _field(
-              _price,
-              'Preço (R\$)',
-              validator: _numeric,
-              numeric: true,
-            ),
+            _field(_price, 'Preço (R\$)', validator: _numeric, numeric: true),
             _buildPhotosSection(context),
             const SizedBox(height: 8),
             Text(
@@ -621,9 +557,7 @@ class _DishFormPageState extends State<DishFormPage> {
               value: _hasNutritionInformation,
               onChanged: _saving
                   ? null
-                  : (value) => setState(
-                        () => _hasNutritionInformation = value,
-                      ),
+                  : (value) => setState(() => _hasNutritionInformation = value),
             ),
             if (!_hasNutritionInformation)
               const Card(
@@ -637,166 +571,143 @@ class _DishFormPageState extends State<DishFormPage> {
                 ),
               ),
             if (_hasNutritionInformation) ...[
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Calcular usando componentes',
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Calcular usando componentes'),
+                subtitle: const Text(
+                  'Use itens personalizados e/ou alimentos prontos da '
+                  'TACO, informando a quantidade em gramas.',
+                ),
+                value: _automaticFromRecipes,
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        setState(() => _automaticFromRecipes = value);
+                        if (value) _syncRecipeNutrition();
+                      },
               ),
-              subtitle: const Text(
-                'Use itens personalizados e/ou alimentos prontos da '
-                'TACO, informando a quantidade em gramas.',
-              ),
-              value: _automaticFromRecipes,
-              onChanged: _saving
-                  ? null
-                  : (value) {
-                      setState(
-                        () => _automaticFromRecipes = value,
-                      );
-                      if (value) _syncRecipeNutrition();
-                    },
-            ),
-            if (_automaticFromRecipes) ...[
-              Text(
-                'Composição do prato',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _addRecipe,
-                    icon: const Icon(Icons.menu_book_outlined),
-                    label: const Text('Item personalizado'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _saving ? null : _addFood,
-                    icon: const Icon(Icons.egg_alt_outlined),
-                    label: const Text('Alimento da TACO'),
-                  ),
-                ],
-              ),
-              if (_recipeComponents.isEmpty &&
-                  _foodComponents.isEmpty)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Center(
-                      child: Text(
-                        'Nenhum componente adicionado.',
+              if (_automaticFromRecipes) ...[
+                Text(
+                  'Composição do prato',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _saving ? null : _addRecipe,
+                      icon: const Icon(Icons.menu_book_outlined),
+                      label: const Text('Item personalizado'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : _addFood,
+                      icon: const Icon(Icons.egg_alt_outlined),
+                      label: const Text('Alimento da TACO'),
+                    ),
+                  ],
+                ),
+                if (_recipeComponents.isEmpty && _foodComponents.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(
+                        child: Text('Nenhum componente adicionado.'),
                       ),
                     ),
-                  ),
-                )
-              else
-                for (var index = 0;
-                    index < _recipeComponents.length;
-                    index++)
-                  Card(
-                    child: ListTile(
-                      onTap: () => _editRecipeQuantity(index),
-                      leading: const CircleAvatar(
-                        child: Icon(
-                          Icons.soup_kitchen_outlined,
+                  )
+                else
+                  for (var index = 0; index < _recipeComponents.length; index++)
+                    Card(
+                      child: ListTile(
+                        onTap: () => _editRecipeQuantity(index),
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.soup_kitchen_outlined),
+                        ),
+                        title: Text(_recipeComponents[index].recipeName),
+                        subtitle: Text(
+                          '${_format(_recipeComponents[index].quantityGrams)} g '
+                          'usados no prato',
+                        ),
+                        trailing: IconButton(
+                          tooltip: 'Remover item',
+                          onPressed: () => _removeRecipe(index),
+                          icon: const Icon(Icons.delete_outline),
                         ),
                       ),
-                      title: Text(
-                        _recipeComponents[index].recipeName,
+                    ),
+                for (var index = 0; index < _foodComponents.length; index++)
+                  Card(
+                    child: ListTile(
+                      onTap: () => _editFoodQuantity(index),
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.egg_alt_outlined),
                       ),
+                      title: Text(_foodComponents[index].foodName),
                       subtitle: Text(
-                        '${_format(_recipeComponents[index].quantityGrams)} g '
-                        'usados no prato',
+                        '${_format(_foodComponents[index].quantityGrams)} g '
+                        'usados no prato • TACO',
                       ),
                       trailing: IconButton(
-                        tooltip: 'Remover item',
-                        onPressed: () => _removeRecipe(index),
+                        tooltip: 'Remover alimento',
+                        onPressed: () => _removeFood(index),
                         icon: const Icon(Icons.delete_outline),
                       ),
                     ),
                   ),
-              for (var index = 0;
-                  index < _foodComponents.length;
-                  index++)
+                _NutritionSummary(nutrients: componentTotal),
+              ] else ...[
                 Card(
                   child: ListTile(
-                    onTap: () => _editFoodQuantity(index),
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.egg_alt_outlined),
+                    leading: const Icon(Icons.local_fire_department_outlined),
+                    title: const Text('Calorias calculadas automaticamente'),
+                    subtitle: const Text(
+                      'Proteínas e carboidratos: 4 kcal/g • '
+                      'Gorduras: 9 kcal/g',
                     ),
-                    title: Text(_foodComponents[index].foodName),
-                    subtitle: Text(
-                      '${_format(_foodComponents[index].quantityGrams)} g '
-                      'usados no prato • TACO',
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Remover alimento',
-                      onPressed: () => _removeFood(index),
-                      icon: const Icon(Icons.delete_outline),
+                    trailing: Text(
+                      '$_calculatedCalories kcal',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
-              _NutritionSummary(nutrients: componentTotal),
-            ] else ...[
-              Card(
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.local_fire_department_outlined,
-                  ),
-                  title: const Text(
-                    'Calorias calculadas automaticamente',
-                  ),
-                  subtitle: const Text(
-                    'Proteínas e carboidratos: 4 kcal/g • '
-                    'Gorduras: 9 kcal/g',
-                  ),
-                  trailing: Text(
-                    '$_calculatedCalories kcal',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                const SizedBox(height: 14),
+                _field(
+                  _protein,
+                  'Proteínas (g)',
+                  validator: _numeric,
+                  numeric: true,
                 ),
-              ),
-              const SizedBox(height: 14),
-              _field(
-                _protein,
-                'Proteínas (g)',
-                validator: _numeric,
-                numeric: true,
-              ),
-              _field(
-                _carbohydrate,
-                'Carboidratos (g)',
-                validator: _numeric,
-                numeric: true,
-              ),
-              _field(
-                _fat,
-                'Gorduras (g)',
-                validator: _numeric,
-                numeric: true,
-              ),
-              _field(
-                _fiber,
-                'Fibras (g)',
-                validator: _numeric,
-                numeric: true,
-              ),
-            ],
+                _field(
+                  _carbohydrate,
+                  'Carboidratos (g)',
+                  validator: _numeric,
+                  numeric: true,
+                ),
+                _field(
+                  _fat,
+                  'Gorduras (g)',
+                  validator: _numeric,
+                  numeric: true,
+                ),
+                _field(
+                  _fiber,
+                  'Fibras (g)',
+                  validator: _numeric,
+                  numeric: true,
+                ),
+              ],
             ],
             SwitchListTile(
               title: const Text('Prato vegano'),
               value: _isVegan,
-              onChanged: (value) =>
-                  setState(() => _isVegan = value),
+              onChanged: (value) => setState(() => _isVegan = value),
             ),
             SwitchListTile(
               title: const Text('Sem lactose'),
               value: _isLactoseFree,
-              onChanged: (value) =>
-                  setState(() => _isLactoseFree = value),
+              onChanged: (value) => setState(() => _isLactoseFree = value),
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
@@ -806,8 +717,8 @@ class _DishFormPageState extends State<DishFormPage> {
                 _saving
                     ? 'Salvando...'
                     : editing
-                        ? 'Salvar alterações'
-                        : 'Cadastrar prato',
+                    ? 'Salvar alterações'
+                    : 'Cadastrar prato',
               ),
             ),
           ],
@@ -822,24 +733,21 @@ class _DishFormPageState extends State<DishFormPage> {
     required FormFieldValidator<String> validator,
     bool numeric = false,
     int maxLines = 1,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: TextFormField(
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: label,
-            border: const OutlineInputBorder(),
-          ),
-          keyboardType: numeric
-              ? const TextInputType.numberWithOptions(
-                  decimal: true,
-                )
-              : TextInputType.text,
-          maxLines: maxLines,
-          validator: validator,
-        ),
-      );
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      keyboardType: numeric
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.text,
+      maxLines: maxLines,
+      validator: validator,
+    ),
+  );
 
   Widget _buildPhotosSection(BuildContext context) {
     final canAdd = _imageCount < 3 && !_saving;
@@ -896,9 +804,7 @@ class _DishFormPageState extends State<DishFormPage> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    for (var index = 0;
-                        index < _existingImages.length;
-                        index++)
+                    for (var index = 0; index < _existingImages.length; index++)
                       _photoTile(
                         image: Image.network(
                           _existingImages[index].url,
@@ -910,13 +816,10 @@ class _DishFormPageState extends State<DishFormPage> {
                         isCover: index == 0,
                         onRemove: _saving
                             ? null
-                            : () => _removeExistingPhoto(
-                                  _existingImages[index],
-                                ),
+                            : () =>
+                                  _removeExistingPhoto(_existingImages[index]),
                       ),
-                    for (var index = 0;
-                        index < _pendingImages.length;
-                        index++)
+                    for (var index = 0; index < _pendingImages.length; index++)
                       _photoTile(
                         image: Image.memory(
                           _pendingImages[index].bytes,
@@ -926,8 +829,8 @@ class _DishFormPageState extends State<DishFormPage> {
                         onRemove: _saving
                             ? null
                             : () => setState(
-                                  () => _pendingImages.removeAt(index),
-                                ),
+                                () => _pendingImages.removeAt(index),
+                              ),
                       ),
                   ],
                 ),
@@ -943,59 +846,49 @@ class _DishFormPageState extends State<DishFormPage> {
     required Widget image,
     required bool isCover,
     required VoidCallback? onRemove,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(right: 10),
-        child: SizedBox(
-          width: 132,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ColoredBox(color: const Color(0xFFE7EEE5), child: image),
-                if (isCover)
-                  const Positioned(
-                    left: 8,
-                    bottom: 8,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.black87,
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          'Capa',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
+  }) => Padding(
+    padding: const EdgeInsets.only(right: 10),
+    child: SizedBox(
+      width: 132,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: const Color(0xFFE7EEE5), child: image),
+            if (isCover)
+              const Positioned(
+                left: 8,
+                bottom: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black87,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
                   ),
-                Positioned(
-                  right: 4,
-                  top: 4,
-                  child: IconButton.filled(
-                    tooltip: 'Remover foto',
-                    onPressed: onRemove,
-                    icon: const Icon(Icons.close, size: 18),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Text('Capa', style: TextStyle(color: Colors.white)),
                   ),
                 ),
-              ],
+              ),
+            Positioned(
+              right: 4,
+              top: 4,
+              child: IconButton.filled(
+                tooltip: 'Remover foto',
+                onPressed: onRemove,
+                icon: const Icon(Icons.close, size: 18),
+              ),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _PendingDishImage {
-  const _PendingDishImage({
-    required this.bytes,
-    required this.fileName,
-  });
+  const _PendingDishImage({required this.bytes, required this.fileName});
 
   final Uint8List bytes;
   final String fileName;
@@ -1068,10 +961,7 @@ class _NutrientRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label)),
-              Text(
-                value,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
             ],
           ),
         ),
@@ -1081,8 +971,7 @@ class _NutrientRow extends StatelessWidget {
   }
 }
 
-String _requestNumber(double? value) =>
-    (value ?? 0).toStringAsFixed(2);
+String _requestNumber(double? value) => (value ?? 0).toStringAsFixed(2);
 
 String _format(double? value) {
   if (value == null) return 'não informado';
