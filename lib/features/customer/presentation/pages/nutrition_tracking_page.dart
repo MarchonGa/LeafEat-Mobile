@@ -286,7 +286,7 @@ class _ProgressCard extends StatelessWidget {
             goal == null
                 ? '$label consumidos: ${_format(current)} $unit'
                 : '$label: ${_format(current)} de ${_format(goal!)} $unit',
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           if (goal != null) ...[
             const SizedBox(height: 10),
