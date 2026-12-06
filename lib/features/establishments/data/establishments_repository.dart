@@ -31,6 +31,7 @@ class EstablishmentsRepository {
     double? fatGrams,
     bool vegan = false,
     bool lactoseFree = false,
+    List<String> dietaryRestrictions = const [],
   }) async {
     final parameters = <String, String>{
       if (calories != null) 'calories': calories.toString(),
@@ -40,6 +41,7 @@ class EstablishmentsRepository {
       if (fatGrams != null) 'fatGrams': fatGrams.toString(),
       if (vegan) 'vegan': 'true',
       if (lactoseFree) 'lactoseFree': 'true',
+      if (dietaryRestrictions.isNotEmpty) 'dietaryRestrictions': dietaryRestrictions.join(';'),
     };
     final query = Uri(queryParameters: parameters).query;
     final json = await _api.get('/api/dishes/search?$query');
