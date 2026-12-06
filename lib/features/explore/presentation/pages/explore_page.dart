@@ -40,6 +40,7 @@ class _ExplorePageState extends State<ExplorePage> {
   bool _loading = false;
   String? _error;
   _NutritionTarget? _lastTarget;
+  Set<String> _lastRestrictions = {};
 
   @override
   void didChangeDependencies() {
@@ -71,7 +72,7 @@ class _ExplorePageState extends State<ExplorePage> {
     final normalized = value?.trim().replaceAll(',', '.') ?? '';
     if (normalized.isEmpty) return null;
     final number = double.tryParse(normalized);
-    if (number == null || number <= 0) return 'Use um valor maior que zero';
+    if (number == null || !number.isFinite || number <= 0) return 'Use um valor maior que zero';
     return null;
   }
 
@@ -98,11 +99,18 @@ class _ExplorePageState extends State<ExplorePage> {
       return;
     }
 
+    final restrictions = {
+      ...(session.foodPreferences?.dietaryRestrictions ?? session.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
+      if (_vegan) 'vegan',
+      if (_lactoseFree) 'lactose',
+    };
     FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
       _error = null;
+      _results = null;
       _lastTarget = target;
+      _lastRestrictions = restrictions;
     });
     try {
       final results = await EstablishmentsRepository(session.apiClient)
@@ -113,11 +121,7 @@ class _ExplorePageState extends State<ExplorePage> {
             fatGrams: target.fatGrams,
             vegan: _vegan,
             lactoseFree: _lactoseFree,
-            dietaryRestrictions: {
-              ...(session.foodPreferences?.dietaryRestrictions ?? session.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
-              if (_vegan) 'vegan',
-              if (_lactoseFree) 'lactose',
-            }.toList(),
+            dietaryRestrictions: restrictions.toList(),
           );
       if (mounted) setState(() => _results = results);
     } catch (_) {
@@ -536,6 +540,7 @@ class _ExplorePageState extends State<ExplorePage> {
             key: ValueKey(result.dish.id),
             result: result,
             target: _lastTarget!,
+            restrictions: _lastRestrictions,
           ),
         ),
       ],
@@ -790,10 +795,11 @@ class _SearchEmptyState extends StatelessWidget {
 }
 
 class _ResultCard extends StatefulWidget {
-  const _ResultCard({required this.result, required this.target, super.key});
+  const _ResultCard({required this.result, required this.target, required this.restrictions, super.key});
 
   final DishSearchResult result;
   final _NutritionTarget target;
+  final Set<String> restrictions;
 
   @override
   State<_ResultCard> createState() => _ResultCardState();
@@ -905,6 +911,7 @@ class _ResultCardState extends State<_ResultCard> {
                   EstablishmentDetailPage(
                     establishment: establishment,
                     selectedDish: dish,
+                    searchRestrictions: widget.restrictions,
                     nutritionTargets: {
                       if (target.calories != null) 'calories': target.calories!.toDouble(),
                       if (target.proteinGrams != null) 'protein': target.proteinGrams!,
