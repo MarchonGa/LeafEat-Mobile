@@ -211,6 +211,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
       ),
+      bottomNavigationBar: _loading ? null : SafeArea(
+        minimum: const EdgeInsets.all(16),
+        child: FilledButton.icon(
+                    onPressed: _saving ? null : _save,
+                    icon: _saving
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Salvando...' : 'Salvar alterações'),
+                  ),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Form(
@@ -362,16 +375,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                   ],
                   const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: _saving
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Salvando...' : 'Salvar alterações'),
-                  ),
                 ],
               ),
             ),
