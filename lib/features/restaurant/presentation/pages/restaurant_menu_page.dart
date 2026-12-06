@@ -182,11 +182,14 @@ class _RestaurantMenuPageState extends State<RestaurantMenuPage> {
                 children: [
                   Card(
                     child: ListTile(
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const RestaurantRecipesPage(),
-                        ),
-                      ),
+                      onTap: () async {
+                        await Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => const RestaurantRecipesPage(),
+                          ),
+                        );
+                        if (mounted) await _loadDishes();
+                      },
                       leading: const CircleAvatar(
                         child: Icon(Icons.menu_book_outlined),
                       ),
