@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leafeat_mobile/app/app.dart';
 
@@ -13,7 +14,9 @@ void main() {
     await tester.tap(find.text('Explorar locais'));
     await tester.pumpAndSettle();
 
-    expect(find.text('O mapa interativo será exibido aqui'), findsOneWidget);
+    expect(find.byType(FlutterMap), findsOneWidget);
+    expect(find.text('Buscar restaurantes'), findsOneWidget);
+    expect(find.byTooltip('Minha localização'), findsOneWidget);
 
     await tester.tap(find.text('Explorar'));
     await tester.pumpAndSettle();
