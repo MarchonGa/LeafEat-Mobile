@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -112,6 +113,11 @@ class _ExplorePageState extends State<ExplorePage> {
             fatGrams: target.fatGrams,
             vegan: _vegan,
             lactoseFree: _lactoseFree,
+            dietaryRestrictions: {
+              ...(session.foodPreferences?.dietaryRestrictions ?? session.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
+              if (_vegan) 'vegan',
+              if (_lactoseFree) 'lactose',
+            }.toList(),
           );
       if (mounted) setState(() => _results = results);
     } catch (_) {
