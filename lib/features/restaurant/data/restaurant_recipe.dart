@@ -36,6 +36,7 @@ class RestaurantRecipe {
     required this.total,
     required this.per100Grams,
     required this.ingredients,
+    this.compositionComponents = const [],
   });
 
   final String id;
@@ -51,6 +52,7 @@ class RestaurantRecipe {
   final Nutrients total;
   final Nutrients per100Grams;
   final List<RecipeIngredient> ingredients;
+  final List<DishRecipeSelection> compositionComponents;
 
   bool get isLabel => calculationMode == 'Label';
 
@@ -81,6 +83,10 @@ class RestaurantRecipe {
             ? json['per100Grams'] as Map<String, dynamic>
             : const {},
       ),
+      compositionComponents: (json['compositionComponents'] as List? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DishRecipeSelection.fromCompositionJson)
+          .toList(growable: false),
       ingredients: rawIngredients is List
           ? rawIngredients
                 .whereType<Map<String, dynamic>>()
@@ -196,6 +202,16 @@ class DishRecipeSelection {
   final String recipeName;
   final double quantityGrams;
   final Nutrients per100Grams;
+
+  factory DishRecipeSelection.fromCompositionJson(Map<String, dynamic> json) =>
+      DishRecipeSelection(
+        recipeId: json['recipeId']?.toString() ?? '',
+        recipeName: json['name']?.toString() ?? '',
+        quantityGrams: (json['quantityGrams'] as num?)?.toDouble() ?? 0,
+        per100Grams: Nutrients.fromJson(
+          json['per100Grams'] as Map<String, dynamic>? ?? const {},
+        ),
+      );
 
   factory DishRecipeSelection.fromRecipe(
     RestaurantRecipe recipe,
