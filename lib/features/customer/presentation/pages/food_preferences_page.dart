@@ -144,6 +144,19 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
       ),
+      bottomNavigationBar: _loading ? null : SafeArea(
+        minimum: const EdgeInsets.all(16),
+        child: FilledButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save_outlined),
+                  label: Text(_saving ? 'Salvando...' : 'Salvar preferências'),
+                ),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -235,16 +248,6 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: _saving ? null : _save,
-                  icon: _saving
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.save_outlined),
-                  label: Text(_saving ? 'Salvando...' : 'Salvar preferências'),
-                ),
               ],
             ),
     );
