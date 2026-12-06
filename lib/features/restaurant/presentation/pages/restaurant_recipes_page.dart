@@ -754,7 +754,7 @@ class _NutrientRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label)),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             ],
           ),
         ),
