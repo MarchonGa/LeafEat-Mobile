@@ -372,14 +372,8 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
       MaterialPageRoute(builder: (_) => RecipeFormPage(recipe: recipe)),
     );
     if (updated == null || !mounted) return;
-    setState(() {
-      final index = _entries.indexWhere(
-        (entry) => entry.isRecipe && entry.id == updated.id,
-      );
-      if (index >= 0) {
-        _entries[index] = RecipeOrganizerEntry.fromRecipe(updated);
-      }
-    });
+    await _load();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Item “${updated.name}” atualizado.')),
     );
@@ -464,6 +458,14 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
                   'Composição',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+                for (final item in recipe.compositionComponents)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.soup_kitchen_outlined),
+                    title: Text(item.recipeName),
+                    subtitle: const Text('Item personalizado'),
+                    trailing: Text('${_format(item.quantityGrams)} g'),
+                  ),
                 for (final ingredient in recipe.ingredients)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -545,7 +547,7 @@ class _RestaurantRecipesPageState extends State<RestaurantRecipesPage> {
         subtitle: Text(
           recipe.isLabel
               ? 'Rótulo • ${_format(recipe.referenceServingGrams)} g por porção • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g'
-              : '${recipe.ingredients.length} ingredientes • ${_format(recipe.finalWeightGrams)} g prontos • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g',
+              : '${recipe.ingredients.length + recipe.compositionComponents.length} ingredientes • ${_format(recipe.finalWeightGrams)} g prontos • ${_format(recipe.per100Grams.energyKcal)} kcal/100 g',
         ),
         trailing: widget.selectionMode
             ? const Icon(Icons.add_circle_outline)
