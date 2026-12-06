@@ -248,6 +248,15 @@ class _NutritionTrackingPageState extends State<NutritionTrackingPage> with Widg
                         ),
                       ),
                     ),
+                  if ((_goals.calories != null && _day.calories > _goals.calories!) ||
+                      (_goals.proteinGrams != null && _day.proteins > _goals.proteinGrams!) ||
+                      (_goals.carbohydrateGrams != null && _day.carbohydrates > _goals.carbohydrateGrams!) ||
+                      (_goals.fatGrams != null && _day.fats > _goals.fatGrams!) ||
+                      (_goals.fiberGrams != null && _day.fibers > _goals.fiberGrams!))
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('Fique tranquilo, as metas diárias são apenas um alvo, tudo bem faltar ou passar um pouco :).'),
+                    ),
                   _ProgressCard(
                     label: 'Calorias',
                     current: _day.calories,
