@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'about_page.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -165,6 +166,12 @@ class _GuestProfileState extends State<_GuestProfile>
         const SizedBox(height: 22),
         _AccountOptions(locked: true, onLockedTap: _requestAuthentication),
         const SizedBox(height: 28),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('Sobre o LeafEat'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(context, const AboutPage()),
+        )),
         const _ModeSwitcher(),
       ],
     );
@@ -191,6 +198,12 @@ class _CustomerProfile extends StatelessWidget {
         const SizedBox(height: 24),
         const _AccountOptions(locked: false),
         const SizedBox(height: 28),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('Sobre o LeafEat'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(context, const AboutPage()),
+        )),
         const _ModeSwitcher(),
       ],
     );
@@ -258,6 +271,12 @@ class _RestaurantProfile extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 28),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('Sobre o LeafEat'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(context, const AboutPage()),
+        )),
         const _ModeSwitcher(),
       ],
     );
