@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'photo_gallery_page.dart';
 import 'package:leafeat_mobile/core/nutrition/dietary_options.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
@@ -1108,7 +1109,7 @@ class _DishPhotoCarousel extends StatelessWidget {
             controller: controller,
             itemCount: photos.length,
             onPageChanged: onChanged,
-            itemBuilder: (context, index) => Image.network(
+            itemBuilder: (context, index) => GestureDetector(onTap: () => openDishGallery(context, photos, index), child: Image.network(
               photos[index].url,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => const ColoredBox(
@@ -1117,7 +1118,7 @@ class _DishPhotoCarousel extends StatelessWidget {
                   child: Icon(Icons.broken_image_outlined, size: 44),
                 ),
               ),
-            ),
+            )),
           ),
           if (photos.length > 1) ...[
             Align(
