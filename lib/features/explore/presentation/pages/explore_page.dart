@@ -7,6 +7,8 @@ import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/config/feature_flags.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/customer/data/food_preferences.dart';
+import 'package:leafeat_mobile/features/customer/data/customer_repository.dart';
+import 'package:leafeat_mobile/core/network/api_exception.dart';
 import 'package:leafeat_mobile/features/establishments/data/dish_search_result.dart';
 import 'package:leafeat_mobile/features/establishments/data/establishments_repository.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/dish.dart';
@@ -100,35 +102,47 @@ class _ExplorePageState extends State<ExplorePage> {
       return;
     }
 
-    final restrictions = {
-      ...(session.foodPreferences?.dietaryRestrictions ?? session.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
-      if (_vegan) 'vegan',
-      if (_lactoseFree) 'lactose',
-    };
+    if (_loading) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
       _error = null;
       _results = null;
       _lastTarget = target;
-      _lastRestrictions = restrictions;
     });
     try {
+      // Refresh saved restrictions before every customer search. Never
+      // silently fall back to unrestricted recommendations on failure.
+      final token = session.token;
+      final preferences = session.mode == UserMode.customer
+          ? await CustomerRepository(session.apiClient, token!).foodPreferences()
+          : null;
+      final restrictions = {
+        ...?preferences?.dietaryRestrictions.map(dietaryKey),
+        if (_vegan || preferences?.vegan == true) 'vegan',
+        if (_lactoseFree || preferences?.lactoseFree == true) 'lactose',
+      };
+      if (!mounted) return;
+      if (preferences != null) session.setFoodPreferences(preferences);
+      setState(() => _lastRestrictions = restrictions);
       final results = await EstablishmentsRepository(session.apiClient)
           .searchDishes(
             calories: target.calories,
             proteinGrams: target.proteinGrams,
             carbohydrateGrams: target.carbohydrateGrams,
             fatGrams: target.fatGrams,
-            vegan: _vegan,
-            lactoseFree: _lactoseFree,
+            vegan: restrictions.contains('vegan'),
+            lactoseFree: restrictions.contains('lactose'),
             dietaryRestrictions: restrictions.toList(),
           );
-      if (mounted) setState(() => _results = results);
+      if (mounted) setState(() => _results = results.where((result) =>
+          restrictions.every((key) => result.dish.dietaryDeclarations[key] == 1)).toList());
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.toString());
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = 'Não foi possível buscar os pratos. Confirme se a API está em execução.',
+          () => _error = 'Não foi possível verificar os filtros ou buscar os pratos. Tente novamente.',
         );
       }
     } finally {
@@ -201,7 +215,7 @@ class _ExplorePageState extends State<ExplorePage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setSheetState) => _FilterSheet(
           title: 'Filtros dos pratos',
-          description: 'Marque apenas as características que você deseja.',
+          description: 'Filtros adicionais. As restrições salvas no perfil do cliente continuam sendo aplicadas.',
           children: [
             CheckboxListTile(
               value: vegan,
@@ -520,7 +534,7 @@ class _ExplorePageState extends State<ExplorePage> {
           children: [
             Icon(Icons.search_off, size: 56),
             SizedBox(height: 12),
-            Text('Nenhum prato com informações nutricionais foi encontrado.'),
+            Text('Nenhum prato com informações nutricionais e compatibilidade declarada para os filtros foi encontrado.'),
           ],
         ),
       );
@@ -992,12 +1006,14 @@ class _ResultCardState extends State<_ResultCard> {
                         label: 'Calorias',
                         value: '${dish.calories} kcal',
                         exact: dish.calories == target.calories,
+                        above: dish.calories > target.calories!,
                       ),
                     if (target.proteinGrams != null)
                       _NutrientChip(
                         label: 'Proteínas',
                         value: '${_formatNumber(dish.proteinGrams)} g',
                         exact: _same(dish.proteinGrams, target.proteinGrams!),
+                        above: dish.proteinGrams > target.proteinGrams!,
                       ),
                     if (target.carbohydrateGrams != null)
                       _NutrientChip(
@@ -1007,12 +1023,14 @@ class _ResultCardState extends State<_ResultCard> {
                           dish.carbohydrateGrams,
                           target.carbohydrateGrams!,
                         ),
+                        above: dish.carbohydrateGrams > target.carbohydrateGrams!,
                       ),
                     if (target.fatGrams != null)
                       _NutrientChip(
                         label: 'Lipídios',
                         value: '${_formatNumber(dish.fatGrams)} g',
                         exact: _same(dish.fatGrams, target.fatGrams!),
+                        above: dish.fatGrams > target.fatGrams!,
                       ),
                   ],
                 ),
@@ -1201,18 +1219,20 @@ class _NutrientChip extends StatelessWidget {
     required this.label,
     required this.value,
     required this.exact,
+    required this.above,
   });
 
   final String label;
   final String value;
   final bool exact;
+  final bool above;
 
   @override
   Widget build(BuildContext context) {
     final color = exact ? Colors.green.shade700 : null;
     return Chip(
-      avatar: exact ? Icon(Icons.check, size: 17, color: color) : null,
-      label: Text('$label: $value', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      avatar: Icon(exact ? Icons.check : above ? Icons.arrow_upward : Icons.arrow_downward, size: 17, color: color),
+      label: Text('$label: $value${exact ? "" : above ? " (acima)" : " (abaixo)"}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       side: exact ? BorderSide(color: color!) : null,
     );
   }
