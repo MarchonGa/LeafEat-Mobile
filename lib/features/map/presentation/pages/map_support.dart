@@ -13,6 +13,7 @@ TileLayer osmTiles() => TileLayer(
 Widget osmAttribution() => RichAttributionWidget(
   attributions: [
     TextSourceAttribution('© OpenStreetMap contributors', onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'))),
+    TextSourceAttribution('Geocoding: Geoapify', onTap: () => launchUrl(Uri.parse('https://www.geoapify.com/'))),
   ],
 );
 
