@@ -65,6 +65,12 @@ class _MyReviewsPageState extends State<MyReviewsPage> {
             ),
           ],
           bottom: const TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Color(0xFFF0F7F0),
+            indicatorColor: Colors.white,
+            indicatorWeight: 3,
+            labelStyle: TextStyle(fontWeight: FontWeight.bold),
+            unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
             tabs: [
               Tab(
                 icon: Icon(Icons.pending_actions_outlined),
