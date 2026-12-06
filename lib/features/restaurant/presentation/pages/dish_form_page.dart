@@ -4,6 +4,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
+import 'package:leafeat_mobile/core/formatters/cent_currency_formatter.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/dish.dart';
 import 'package:leafeat_mobile/features/restaurant/data/nutritional_food.dart';
@@ -51,7 +52,9 @@ class _DishFormPageState extends State<DishFormPage> {
     _hasNutritionInformation = dish?.hasNutritionInformation ?? false;
     _name = TextEditingController(text: dish?.name);
     _description = TextEditingController(text: dish?.description);
-    _price = TextEditingController(text: dish?.price.toStringAsFixed(2));
+    _price = TextEditingController(
+      text: dish?.price.toStringAsFixed(2).replaceAll('.', ',') ?? '0,00',
+    );
     _protein = TextEditingController(
       text: dish == null ? null : _format(dish.proteinGrams),
     );
@@ -540,7 +543,10 @@ class _DishFormPageState extends State<DishFormPage> {
               validator: _required,
               maxLines: 3,
             ),
-            _field(_price, 'Preço (R\$)', validator: _numeric, numeric: true),
+            _field(
+              _price, 'Preço (R\$)', validator: _numeric, numeric: true,
+              currency: true,
+            ),
             _buildPhotosSection(context),
             const SizedBox(height: 8),
             Text(
@@ -732,6 +738,7 @@ class _DishFormPageState extends State<DishFormPage> {
     String label, {
     required FormFieldValidator<String> validator,
     bool numeric = false,
+    bool currency = false,
     int maxLines = 1,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
@@ -741,9 +748,12 @@ class _DishFormPageState extends State<DishFormPage> {
         labelText: label,
         border: const OutlineInputBorder(),
       ),
-      keyboardType: numeric
-          ? const TextInputType.numberWithOptions(decimal: true)
-          : TextInputType.text,
+      keyboardType: currency
+          ? TextInputType.number
+          : numeric
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text,
+      inputFormatters: currency ? const [CentCurrencyFormatter()] : null,
       maxLines: maxLines,
       validator: validator,
     ),
