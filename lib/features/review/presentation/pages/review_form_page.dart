@@ -82,7 +82,7 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
         builder: (context) => AlertDialog(
           title: const Text('Avaliação registrada'),
           content: const Text(
-            'Sua avaliação foi vinculada à presença confirmada e salva no histórico.',
+            'Sua avaliação foi salva. Se o prato possui informações nutricionais, o consumo foi registrado no dia da visita confirmada.',
           ),
           actions: [
             TextButton(
@@ -149,7 +149,7 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                     leading: Icon(Icons.verified_user_outlined),
                     title: Text('Avaliação com presença confirmada'),
                     subtitle: Text(
-                      'Cada visita confirmada permite uma única avaliação.',
+                      'Cada visita confirmada permite uma única avaliação. Os nutrientes disponíveis do prato serão registrados automaticamente no diário alimentar.',
                     ),
                   ),
                 ),
