@@ -36,7 +36,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Continuar').first);
     await tester.pumpAndSettle();
     expect(find.text('Intolerância à lactose'), findsOneWidget);
-    expect(find.text('Camarão'), findsOneWidget);
+    expect(find.text('Crustáceos (incluindo camarão)'), findsOneWidget);
     expect(find.text('Amendoim'), findsOneWidget);
     expect(find.text('Metas nutricionais'), findsOneWidget);
     expect(find.text('Quero definir minhas metas agora'), findsOneWidget);
