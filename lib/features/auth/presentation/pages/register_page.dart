@@ -87,7 +87,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _continue() async {
-    if (!_validateStep()) return;
+    if (_submitting || !_validateStep()) return;
     if (_step < 2) {
       setState(() => _step++);
       return;
@@ -176,7 +176,7 @@ class _RegisterPageState extends State<RegisterPage> {
   String? _positiveGoal(String? value) {
     if (!_defineNutritionGoals) return null;
     final number = double.tryParse((value ?? '').trim().replaceAll(',', '.'));
-    return number == null || number <= 0
+    return number == null || !number.isFinite || number <= 0
         ? 'Informe um valor maior que zero.'
         : null;
   }
@@ -256,10 +256,10 @@ class _RegisterPageState extends State<RegisterPage> {
       body: Stepper(
         currentStep: _step,
         onStepTapped: (step) {
-          if (step <= _step) setState(() => _step = step);
+          if (!_submitting && step <= _step) setState(() => _step = step);
         },
         onStepContinue: _continue,
-        onStepCancel: _step == 0 ? null : () => setState(() => _step--),
+        onStepCancel: _step == 0 || _submitting ? null : () => setState(() => _step--),
         controlsBuilder: (context, details) => Padding(
           padding: const EdgeInsets.only(top: 20),
           child: Row(
@@ -413,7 +413,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       leading: Icon(Icons.info_outline),
                       title: Text('Cadastro conectado'),
                       subtitle: Text(
-                        'A conta será armazenada no banco local do LeafEat.',
+                        'A conta será armazenada no servidor do LeafEat.',
                       ),
                     ),
                   ),
