@@ -22,6 +22,7 @@ class Dish {
     this.reviews = const [],
     this.ingredientNames = const [],
     this.hasUnknownComposition = true,
+    this.dietaryDeclarations = const {},
   });
 
   factory Dish.fromJson(Map<String, dynamic> json) => Dish(
@@ -53,6 +54,7 @@ class Dish {
         const [],
     ingredientNames: (json['ingredientNames'] as List?)?.whereType<String>().toList() ?? const [],
     hasUnknownComposition: json['hasUnknownComposition'] as bool? ?? true,
+    dietaryDeclarations: (json['dietaryDeclarations'] as Map<String, dynamic>? ?? const {}).map((key, value) => MapEntry(key, (value as num).toInt())),
     foodComponents:
         (json['foodComponents'] as List<dynamic>?)
             ?.whereType<Map<String, dynamic>>()
@@ -81,6 +83,7 @@ class Dish {
   final List<Review> reviews;
   final List<String> ingredientNames;
   final bool hasUnknownComposition;
+  final Map<String, int> dietaryDeclarations;
 
   static int calculateCalories({
     required double proteinGrams,
