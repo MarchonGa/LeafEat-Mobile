@@ -11,11 +11,12 @@ import 'package:leafeat_mobile/features/explore/presentation/pages/dish_detail_p
 import 'package:leafeat_mobile/features/explore/presentation/widgets/badge_chip.dart';
 
 class EstablishmentDetailPage extends StatefulWidget {
-  const EstablishmentDetailPage({required this.establishment, this.selectedDish, this.nutritionTargets = const {}, super.key});
+  const EstablishmentDetailPage({required this.establishment, this.selectedDish, this.nutritionTargets = const {}, this.searchRestrictions = const {}, super.key});
 
   final Establishment establishment;
   final Dish? selectedDish;
   final Map<String, double> nutritionTargets;
+  final Set<String> searchRestrictions;
 
   @override
   State<EstablishmentDetailPage> createState() =>
@@ -151,6 +152,7 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
     final session = AppSessionScope.maybeRead(context);
     final preferences = session?.foodPreferences;
     final restrictions = {
+      ...widget.searchRestrictions,
       ...(preferences?.dietaryRestrictions ?? session?.user?.dietaryRestrictions ?? const <String>[]).map(dietaryKey),
       if (preferences?.vegan == true) 'vegan',
       if (preferences?.lactoseFree == true) 'lactose',
@@ -160,7 +162,7 @@ class _EstablishmentDetailPageState extends State<EstablishmentDetailPage> {
       if (!dish.hasNutritionInformation) return double.infinity;
       final actual = {'calories': dish.calories.toDouble(), 'protein': dish.proteinGrams, 'carbohydrate': dish.carbohydrateGrams, 'fat': dish.fatGrams};
       return widget.nutritionTargets.entries.fold<double>(0, (sum, target) =>
-          sum + (actual[target.key]! - target.value).abs() / target.value);
+          sum + (actual[target.key]! - target.value).abs() / (target.value < 1 ? 1 : target.value));
     }
     final dishes = [...establishment.dishes];
     final selected = widget.selectedDish;
