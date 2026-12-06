@@ -4,6 +4,7 @@ const dietaryGroups = <String, Map<String, String>>{
     'vegetarian': 'Vegetariano',
     'ovolacto': 'Ovolactovegetariano',
     'pescatarian': 'Pescetariano',
+    'pork': 'Sem carne suína',
   },
   'Intolerâncias e restrições': {
     'lactose': 'Sem lactose',
@@ -41,6 +42,8 @@ String dietaryKey(String value) {
     'camarão': 'crustaceans', 'castanhas': 'tree_nuts',
     'glúten': 'gluten', 'leite': 'milk', 'ovo': 'egg',
     'lactose': 'lactose',
+    'sem carne de porco': 'pork', 'sem porco': 'pork',
+    'carne suína': 'pork', 'carne de porco': 'pork',
   };
   for (final group in dietaryGroups.values) {
     for (final entry in group.entries) {
