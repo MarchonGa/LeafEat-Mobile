@@ -333,22 +333,22 @@ class _DishDetailPageState extends State<DishDetailPage> {
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Proteínas',
-                    value: '${dish.proteinGrams.toStringAsFixed(1)} g',
+                    value: '${dish.proteinGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Carboidratos',
-                    value: '${dish.carbohydrateGrams.toStringAsFixed(1)} g',
+                    value: '${dish.carbohydrateGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Gorduras',
-                    value: '${dish.fatGrams.toStringAsFixed(1)} g',
+                    value: '${dish.fatGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                   const Divider(height: 1),
                   _NutritionTile(
                     label: 'Fibras',
-                    value: '${dish.fiberGrams.toStringAsFixed(1)} g',
+                    value: '${dish.fiberGrams.toStringAsFixed(1).replaceAll('.', ',')} g',
                   ),
                 ],
               ),
@@ -380,6 +380,16 @@ class _DishDetailPageState extends State<DishDetailPage> {
                 ),
             ],
           ),
+          const SizedBox(height: 20),
+          Text('Ingredientes', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (dish.ingredientNames.isNotEmpty)
+            Text(dish.ingredientNames.join(', '))
+          else
+            const Text('Composição não informada.'),
+          if (dish.hasUnknownComposition)
+            const Text('A lista pode estar incompleta, inclusive para itens cadastrados por rótulo.'),
+          const Text('Em caso de alergia, confirme os ingredientes e o risco de contato cruzado com o restaurante.'),
           const SizedBox(height: 26),
           Row(
             children: [
