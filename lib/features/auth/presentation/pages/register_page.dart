@@ -295,6 +295,7 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _basicKey,
               child: Column(
                 children: [
+                  const SizedBox(height: 12),
                   SegmentedButton<UserMode>(
                     segments: const [
                       ButtonSegment(
@@ -363,7 +364,10 @@ class _RegisterPageState extends State<RegisterPage> {
             state: _step > 1 ? StepState.complete : StepState.indexed,
             content: Form(
               key: _detailsKey,
-              child: restaurant ? _restaurantAddress() : _customerPreferences(),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: restaurant ? _restaurantAddress() : _customerPreferences(),
+              ),
             ),
           ),
           Step(
@@ -373,6 +377,7 @@ class _RegisterPageState extends State<RegisterPage> {
               key: _securityKey,
               child: Column(
                 children: [
+                  const SizedBox(height: 16),
                   _passwordField(
                     controller: _password,
                     label: 'Senha',
@@ -544,7 +549,7 @@ class _RegisterPageState extends State<RegisterPage> {
               ? 'Informe os 8 números do CEP.'
               : null,
         ),
-        _field('Rua ou avenida', validator: _required),
+        _field('Rua ou avenida', controller: _street, validator: _required),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -564,13 +569,11 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
           ],
         ),
-        _field('Rua / logradouro', controller: _street, validator: _required),
         _field('Bairro', controller: _neighborhood, validator: _required),
         _field('Cidade', controller: _city, validator: _required),
-        _field('UF (ex.: CE)', controller: _state, validator: _required),
-        _field('Cidade', validator: _required),
         _field(
-          'Estado',
+          'Estado (UF)',
+          controller: _state,
           hint: 'CE',
           validator: (value) => value == null || value.trim().length != 2
               ? 'Use a sigla com 2 letras.'
