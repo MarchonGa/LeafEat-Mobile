@@ -25,6 +25,8 @@ class _RegisterPageState extends State<RegisterPage> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _birthDate = TextEditingController();
+  final _legalName = TextEditingController();
+  final _addressComplement = TextEditingController();
   final _cnpj = TextEditingController();
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
@@ -63,6 +65,8 @@ class _RegisterPageState extends State<RegisterPage> {
     _email.dispose();
     _phone.dispose();
     _birthDate.dispose();
+    _legalName.dispose();
+    _addressComplement.dispose();
     _cnpj.dispose();
     _zipCode.dispose();
     _addressNumber.dispose();
@@ -104,6 +108,8 @@ class _RegisterPageState extends State<RegisterPage> {
       final result = _accountType == UserMode.restaurant
           ? await session.authRepository.registerRestaurant({
               'businessName': _name.text.trim(),
+              'legalName': _legalName.text.trim(),
+              'addressComplement': _addressComplement.text.trim(),
               'email': _email.text.trim(),
               'phone': _phoneE164,
               'cnpj': _cnpj.text,
@@ -130,6 +136,7 @@ class _RegisterPageState extends State<RegisterPage> {
               'confirmPassword': _confirmation.text,
               'dietaryRestrictions': _customerRestrictions,
               'nutritionGoals': _nutritionGoals,
+              if (_birthDate.text.trim().isNotEmpty) 'birthDate': _parseBirthDate(_birthDate.text)!.toIso8601String().substring(0, 10),
             });
       await session.authenticate(result);
       if (mounted) Navigator.of(context).pop();
@@ -187,7 +194,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   String? _birthDateRule(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Campo obrigatório.';
+    if (value == null || value.trim().isEmpty) return null;
     return _parseBirthDate(value) == null ? 'Informe uma data válida.' : null;
   }
 
@@ -319,7 +326,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     controller: _name,
                     validator: _required,
                   ),
-                  if (restaurant) _field('Razão social', validator: _required),
+                  if (restaurant) _field('Razão social', controller: _legalName, validator: (value) => _required(value) ?? (value!.trim().length > 160 ? 'Máximo de 160 caracteres.' : null)),
                   if (restaurant)
                     _field(
                       'CNPJ',
@@ -342,7 +349,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   _phoneField(),
                   if (!restaurant)
                     _field(
-                      'Data de nascimento',
+                      'Data de nascimento (opcional)',
                       controller: _birthDate,
                       hint: 'dd/mm/aaaa',
                       keyboard: TextInputType.number,
@@ -565,7 +572,7 @@ class _RegisterPageState extends State<RegisterPage> {
             const SizedBox(width: 10),
             Expanded(
               flex: 3,
-              child: _field('Complemento', validator: (_) => null),
+              child: _field('Complemento', controller: _addressComplement, validator: (value) => (value ?? '').trim().length > 120 ? 'Máximo de 120 caracteres.' : null),
             ),
           ],
         ),
