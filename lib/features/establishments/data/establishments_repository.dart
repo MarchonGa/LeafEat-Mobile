@@ -9,6 +9,11 @@ class EstablishmentsRepository {
   final ApiClient _api;
   final String? token;
 
+  Future<List<Establishment>> listSummaries() async {
+    final json = await _api.get('/api/establishments') as List<dynamic>;
+    return json.map((item) => Establishment.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
   Future<List<Establishment>> list() async {
     final json = await _api.get('/api/establishments');
     final summaries = json as List<dynamic>;

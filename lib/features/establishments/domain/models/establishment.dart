@@ -12,6 +12,8 @@ class Establishment {
     required this.distanceKm,
     required this.badgePercentage,
     required this.dishes,
+    this.latitude,
+    this.longitude,
     this.serverAverageRating,
     this.reviews = const [],
   });
@@ -23,6 +25,8 @@ class Establishment {
     description: json['description'] as String,
     address: json['address'] as String,
     distanceKm: (json['distanceKm'] as num).toDouble(),
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
     badgePercentage: (json['badgePercentage'] as num).toDouble(),
     serverAverageRating: (json['averageRating'] as num?)?.toDouble(),
     dishes: (json['dishes'] as List<dynamic>? ?? const [])
@@ -36,6 +40,8 @@ class Establishment {
   final String description;
   final String address;
   final double distanceKm;
+  final double? latitude;
+  final double? longitude;
   final double badgePercentage;
   final List<Dish> dishes;
   final List<Review> reviews;

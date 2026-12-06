@@ -7,7 +7,7 @@ import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
 import 'package:leafeat_mobile/core/network/api_exception.dart';
 import 'package:leafeat_mobile/features/establishments/domain/models/restaurant_classification.dart';
-import 'package:phone_form_field/phone_form_field.dart';
+import 'package:leafeat_mobile/core/input/account_phone_field.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -23,7 +23,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _confirmation = TextEditingController();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = PhoneController(initialValue: PhoneNumber.parse('+55'));
+  final _phone = TextEditingController();
   final _birthDate = TextEditingController();
   final _cnpj = TextEditingController();
   final _zipCode = TextEditingController();
@@ -134,7 +134,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  String get _phoneE164 => '+${_phone.value.countryCode}${_phone.value.nsn}';
+  String get _phoneE164 => _phone.text;
 
   List<String> get _customerRestrictions {
     final restrictions = <String>{..._allergies};
@@ -631,38 +631,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _phoneField() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: PhoneFormField(
-        controller: _phone,
-        decoration: const InputDecoration(
-          labelText: 'Telefone',
-          hintText: '(88) 88888-8888',
-          border: OutlineInputBorder(),
-        ),
-        countrySelectorNavigator:
-            const CountrySelectorNavigator.modalBottomSheet(
-              favorites: [IsoCode.BR, IsoCode.PT, IsoCode.US],
-            ),
-        countryButtonStyle: const CountryButtonStyle(
-          showDialCode: true,
-          showFlag: true,
-          flagSize: 18,
-        ),
-        validator: PhoneValidator.compose([
-          PhoneValidator.required(context, errorText: 'Informe o telefone.'),
-          PhoneValidator.valid(
-            context,
-            errorText: 'Informe um telefone válido para o país selecionado.',
-          ),
-        ]),
-        keyboardType: TextInputType.phone,
-        shouldLimitLengthByCountry: true,
-        autofillHints: const [AutofillHints.telephoneNumber],
-      ),
-    );
-  }
+  Widget _phoneField() => AccountPhoneField(controller: _phone);
 
   Widget _field(
     String label, {

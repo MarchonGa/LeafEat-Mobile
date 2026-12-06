@@ -9,6 +9,9 @@ class AccountProfile {
     required this.publicNameMode,
     required this.showDietaryPreferences,
     required this.publicDietaryPreferences,
+    this.phone,
+    this.latitude,
+    this.longitude,
     this.publicAlias,
     this.cnpj,
     this.zipCode,
@@ -27,6 +30,9 @@ class AccountProfile {
         (json['dietaryRestrictions'] as List<dynamic>? ?? const [])
             .map((item) => item.toString())
             .toList(),
+    phone: json['phone'] as String?,
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
     cnpj: json['cnpj'] as String?,
     zipCode: json['zipCode'] as String?,
     addressNumber: json['addressNumber'] as String?,
@@ -48,6 +54,9 @@ class AccountProfile {
   final String email;
   final String role;
   final List<String> dietaryRestrictions;
+  final String? phone;
+  final double? latitude;
+  final double? longitude;
   final String? cnpj;
   final String? zipCode;
   final String? addressNumber;

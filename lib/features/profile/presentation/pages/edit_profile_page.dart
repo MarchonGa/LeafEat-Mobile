@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leafeat_mobile/core/input/account_phone_field.dart';
+import 'package:leafeat_mobile/features/map/presentation/pages/location_picker_page.dart';
 import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
 import 'package:leafeat_mobile/app/session/app_session.dart';
 import 'package:leafeat_mobile/core/theme/app_colors.dart';
@@ -20,6 +22,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _cnpj = TextEditingController();
   final _zipCode = TextEditingController();
   final _addressNumber = TextEditingController();
@@ -84,6 +87,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _profile = profile;
     _name.text = profile.name;
     _email.text = profile.email;
+    _phone.text = profile.phone ?? '';
     _cnpj.text = const DocumentInputFormatter.cnpj().format(profile.cnpj ?? '');
     _zipCode.text = const DocumentInputFormatter.cep().format(profile.zipCode ?? '');
     _addressNumber.text = profile.addressNumber ?? '';
@@ -118,6 +122,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ? await repository.updateRestaurant({
               'businessName': _name.text.trim(),
               'email': _email.text.trim(),
+              if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'cnpj': _cnpj.text.trim(),
               'zipCode': _zipCode.text.trim(),
               'addressNumber': _addressNumber.text.trim(),
@@ -132,6 +137,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           : await repository.updateCustomer({
               'name': _name.text.trim(),
               'email': _email.text.trim(),
+              if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'publicNameMode': _profile?.publicNameMode ?? 'FirstName',
               'publicAlias': _profile?.publicAlias,
               'showDietaryPreferences':
@@ -190,6 +196,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     for (final controller in [
       _name,
       _email,
+      _phone,
       _cnpj,
       _zipCode,
       _addressNumber,
@@ -256,6 +263,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     keyboardType: TextInputType.emailAddress,
                     helperText: 'Privado — não aparece no perfil público.',
                   ),
+                  AccountPhoneField(key: ValueKey(_profile?.phone), controller: _phone, required: false),
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.lock_outline),
@@ -305,6 +313,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     _field(_addressNumber, 'Número', validator: _required),
                     _field(_neighborhood, 'Bairro', validator: _required),
+                    ListTile(
+                      leading: const Icon(Icons.location_on_outlined),
+                      title: const Text('Localização no mapa'),
+                      subtitle: const Text('Salve o endereço antes de definir o marcador público.'),
+                      onTap: _profile == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LocationPickerPage(profile: _profile!))),
+                    ),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
