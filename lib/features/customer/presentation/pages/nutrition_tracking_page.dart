@@ -410,8 +410,13 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
         20,
         20 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SingleChildScrollView(
-        child: Form(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -462,16 +467,20 @@ class _NutritionGoalsFormState extends State<_NutritionGoalsForm> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(onPressed: _save, child: const Text('Salvar metas')),
-              if (widget.initial.isConfigured)
-                TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(const NutritionGoals()),
-                  child: const Text('Prefiro não informar minhas metas'),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _save, child: const Text('Salvar metas')),
+          if (widget.initial.isConfigured)
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(const NutritionGoals()),
+              child: const Text('Prefiro não informar minhas metas'),
+            ),
+        ],
       ),
     );
   }
