@@ -20,6 +20,9 @@ class AccountProfile {
     this.street,
     this.city,
     this.state,
+    this.birthDate,
+    this.legalName,
+    this.addressComplement,
     this.description,
     this.category,
   });
@@ -43,6 +46,9 @@ class AccountProfile {
     street: json['street'] as String?,
     city: json['city'] as String?,
     state: json['state'] as String?,
+    birthDate: json['birthDate'] as String?,
+    legalName: json['legalName'] as String?,
+    addressComplement: json['addressComplement'] as String?,
     establishmentId: json['establishmentId'] as String?,
     description: json['description'] as String?,
     category: json['category'] as String?,
@@ -70,6 +76,9 @@ class AccountProfile {
   final String? street;
   final String? city;
   final String? state;
+  final String? birthDate;
+  final String? legalName;
+  final String? addressComplement;
   final String? establishmentId;
   final String? description;
   final String? category;

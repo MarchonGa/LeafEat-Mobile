@@ -36,6 +36,7 @@ class EstablishmentsRepository {
     double? fatGrams,
     bool vegan = false,
     bool lactoseFree = false,
+    bool withPhoto = false,
     List<String> dietaryRestrictions = const [],
   }) async {
     final parameters = <String, String>{
@@ -46,6 +47,7 @@ class EstablishmentsRepository {
       if (fatGrams != null) 'fatGrams': fatGrams.toString(),
       if (vegan) 'vegan': 'true',
       if (lactoseFree) 'lactoseFree': 'true',
+      if (withPhoto) 'withPhoto': 'true',
       if (dietaryRestrictions.isNotEmpty) 'dietaryRestrictions': dietaryRestrictions.join(';'),
     };
     final query = Uri(queryParameters: parameters).query;

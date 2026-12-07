@@ -3,9 +3,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
-        android:label="leafeat_mobile"
+        android:label="LeafEat"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/leafeat_launcher"
         android:allowBackup="false"
         android:usesCleartextTraffic="false">
         <activity

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leafeat_mobile/core/input/date_input_formatter.dart';
 import 'package:leafeat_mobile/core/input/account_phone_field.dart';
 import 'package:leafeat_mobile/features/map/presentation/pages/location_picker_page.dart';
 import 'package:leafeat_mobile/core/input/document_input_formatter.dart';
@@ -21,6 +22,9 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _birthDate = TextEditingController();
+  final _legalName = TextEditingController();
+  final _addressComplement = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _cnpj = TextEditingController();
@@ -89,6 +93,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void _apply(AccountProfile profile) {
     _profile = profile;
     _name.text = profile.name;
+    _birthDate.text = profile.birthDate?.split('-').reversed.join('/') ?? '';
+    _legalName.text = profile.legalName ?? '';
+    _addressComplement.text = profile.addressComplement ?? '';
     _email.text = profile.email;
     _phone.text = profile.phone ?? '';
     _cnpj.text = const DocumentInputFormatter.cnpj().format(profile.cnpj ?? '');
@@ -125,7 +132,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
         _neighborhood.text.trim() != (profile.neighborhood ?? '') ||
         _street.text.trim() != (profile.street ?? '') ||
         _city.text.trim() != (profile.city ?? '') ||
-        _state.text.trim().toUpperCase() != (profile.state ?? '')) {
+        _state.text.trim().toUpperCase() != (profile.state ?? '') ||
+        _addressComplement.text.trim() != (profile.addressComplement ?? '')) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Salve o novo endereço antes de publicar a localização.')));
       return;
     }
@@ -145,6 +153,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final profile = _isRestaurant
           ? await repository.updateRestaurant({
               'businessName': _name.text.trim(),
+              'legalName': _legalName.text.trim(),
+              'addressComplement': _addressComplement.text.trim(),
               'email': _email.text.trim(),
               if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'cnpj': _cnpj.text.trim(),
@@ -163,6 +173,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             })
           : await repository.updateCustomer({
               'name': _name.text.trim(),
+              'birthDate': _birthDate.text.trim().split('/').reversed.join('-'),
               'email': _email.text.trim(),
               if (_phone.text.isNotEmpty) 'phone': _phone.text,
               'publicNameMode': _profile?.publicNameMode ?? 'FirstName',
@@ -199,6 +210,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  String? _birthDateRule(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final iso = value.split('/').reversed.join('-');
+    final date = DateTime.tryParse(iso);
+    if (date == null || date.year < 1900 || date.isAfter(DateTime.now()) ||
+        date.toIso8601String().substring(0, 10) != iso) return 'Informe uma data válida.';
+    return null;
+  }
+
   String? _required(String? value) =>
       value == null || value.trim().isEmpty ? 'Campo obrigatório.' : null;
 
@@ -222,6 +242,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void dispose() {
     for (final controller in [
       _name,
+      _birthDate,
+      _legalName,
+      _addressComplement,
       _email,
       _phone,
       _cnpj,
@@ -293,6 +316,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     keyboardType: TextInputType.emailAddress,
                     helperText: 'Privado — não aparece no perfil público.',
                   ),
+                  if (!restaurant) _field(_birthDate, 'Data de nascimento (opcional)', validator: _birthDateRule, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()], helperText: 'dd/mm/aaaa · Privado'),
                   AccountPhoneField(key: ValueKey(_profile?.phone), controller: _phone, required: false),
                   Card(
                     child: ListTile(
@@ -327,6 +351,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                   const SizedBox(height: 14),
                   if (restaurant) ...[
+                    _field(_legalName, 'Razão social', validator: (value) => _required(value) ?? (value!.trim().length > 160 ? 'Máximo de 160 caracteres.' : null)),
                     _field(
                       _cnpj,
                       'CNPJ público',
@@ -342,14 +367,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       keyboardType: TextInputType.number,
                     ),
                     _field(_addressNumber, 'Número', validator: _required),
+                    _field(_addressComplement, 'Complemento (opcional)', validator: (value) => (value ?? '').trim().length > 120 ? 'Máximo de 120 caracteres.' : null),
                     _field(_street, 'Rua / logradouro', validator: _required),
                     _field(_neighborhood, 'Bairro', validator: _required),
                     _field(_city, 'Cidade', validator: _required),
                     _field(_state, 'UF (ex.: CE)', validator: _required),
                     ListTile(
-                      leading: const Icon(Icons.location_on_outlined),
+                      leading: Icon(_profile?.latitude != null && _profile?.longitude != null
+                          ? Icons.location_on : Icons.location_off_outlined),
                       title: const Text('Localização no mapa'),
-                      subtitle: const Text('Salve o endereço antes de definir o marcador público.'),
+                      subtitle: Text(_profile?.latitude != null && _profile?.longitude != null
+                          ? 'Localização publicada. Toque para conferir ou alterar.'
+                          : 'Localização pendente. Salve o endereço e toque aqui para publicar o marcador.'),
+                      trailing: const Icon(Icons.chevron_right),
                       onTap: _profile == null || _saving ? null : _editLocation,
                     ),
                     const Align(
