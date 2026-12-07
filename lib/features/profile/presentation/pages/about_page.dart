@@ -12,9 +12,9 @@ class AboutPage extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Icon(Icons.eco, size: 80, color: AppColors.primary),
-        Text('LeafEat', textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineMedium),
+        Center(child: Image.asset('assets/branding/leafeat_logo.webp',
+          width: 160, semanticLabel: 'LeafEat')),
+        const SizedBox(height: 12),
         FutureBuilder<PackageInfo>(
           future: PackageInfo.fromPlatform(),
           builder: (context, snapshot) => Text(
@@ -33,8 +33,8 @@ class AboutPage extends StatelessWidget {
         const Text('Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, e informações fornecidas pelos estabelecimentos. Os dados não substituem orientação profissional nem garantem ausência de alérgenos.'),
         const SizedBox(height: 20),
         Text('Histórico de atualizações', style: Theme.of(context).textTheme.titleLarge),
-        const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.3 — cadastro e localização'),
-          subtitle: Text('Busca e enquadramento do mapa, campos cadastrais, telefone e tratamento de falhas de conexão.')),
+        const ListTile(contentPadding: EdgeInsets.zero, title: Text('2.0.1 — homologação e identidade visual'),
+          subtitle: Text('Identidade visual oficial, filtro de pratos com foto, melhorias de cadastro, mapa, metas nutricionais e conexão.')),
         const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.2 — mapa e diário alimentar'),
           subtitle: Text('Mapa OpenStreetMap, marcadores comerciais, calendário nutricional, filtros alimentares e correções cadastrais.')),
         const ListTile(contentPadding: EdgeInsets.zero, title: Text('1.0.1 — melhorias de usabilidade'),
