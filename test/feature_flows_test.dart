@@ -23,6 +23,13 @@ void main() {
 
     expect(find.text('Vegano'), findsOneWidget);
     expect(find.text('Sem lactose'), findsOneWidget);
+    final photo = find.widgetWithText(CheckboxListTile, 'Somente pratos com foto');
+    expect(photo, findsOneWidget);
+    expect(tester.widget<CheckboxListTile>(photo).value, isFalse);
+    await tester.ensureVisible(photo);
+    await tester.tap(photo);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(photo).value, isTrue);
   });
 
   testWidgets('switches to restaurant search and opens general filters', (

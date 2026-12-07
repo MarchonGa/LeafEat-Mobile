@@ -37,6 +37,7 @@ class _ExplorePageState extends State<ExplorePage> {
   FoodPreferences? _appliedPreferences;
   bool _vegan = false;
   bool _lactoseFree = false;
+  bool _withPhoto = false;
   _ExploreMode _mode = _ExploreMode.dishes;
   final Set<String> _restaurantDietaryProfiles = {};
   final Set<String> _restaurantCuisineTypes = {};
@@ -134,8 +135,10 @@ class _ExplorePageState extends State<ExplorePage> {
             vegan: restrictions.contains('vegan'),
             lactoseFree: restrictions.contains('lactose'),
             dietaryRestrictions: restrictions.toList(),
+            withPhoto: _withPhoto,
           );
       if (mounted) setState(() => _results = results.where((result) =>
+          (!_withPhoto || result.dish.coverImage != null) &&
           restrictions.every((key) => result.dish.dietaryDeclarations[key] == 1)).toList());
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.toString());
@@ -209,6 +212,7 @@ class _ExplorePageState extends State<ExplorePage> {
   Future<void> _showDishFilters() async {
     var vegan = _vegan;
     var lactoseFree = _lactoseFree;
+    var withPhoto = _withPhoto;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -228,15 +232,24 @@ class _ExplorePageState extends State<ExplorePage> {
               onChanged: (value) =>
                   setSheetState(() => lactoseFree = value ?? false),
             ),
+            CheckboxListTile(
+              value: withPhoto,
+              title: const Text('Somente pratos com foto'),
+              onChanged: (value) =>
+                  setSheetState(() => withPhoto = value ?? false),
+            ),
           ],
           onClear: () => setSheetState(() {
             vegan = false;
             lactoseFree = false;
+            withPhoto = false;
           }),
           onApply: () {
             setState(() {
               _vegan = vegan;
               _lactoseFree = lactoseFree;
+              if (_withPhoto != withPhoto) _results = null;
+              _withPhoto = withPhoto;
             });
             Navigator.pop(context);
           },
@@ -313,7 +326,7 @@ class _ExplorePageState extends State<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     final activeFilterCount = _mode == _ExploreMode.dishes
-        ? (_vegan ? 1 : 0) + (_lactoseFree ? 1 : 0)
+        ? (_vegan ? 1 : 0) + (_lactoseFree ? 1 : 0) + (_withPhoto ? 1 : 0)
         : _restaurantDietaryProfiles.length + _restaurantCuisineTypes.length;
     return Scaffold(
       appBar: AppBar(
